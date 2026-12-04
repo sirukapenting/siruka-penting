@@ -700,7 +700,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Antropomet
       '<div id="akun-demo"></div></div></div></div>';
     api('awal').then(function (a) {
       S.mode = a.mode;
-      if (!a.siap) { isi('akun-demo', '<div class="catatan-info kuning" style="margin-top:14px">' + ik('alert') + '<span>Basis data belum disiapkan. Buka spreadsheet, lalu pilih menu SIRUKA PENTING › Siapkan basis data.</span></div>'); return; }
+      if (!a.siap) { isi('akun-demo', '<div class="catatan-info kuning" style="margin-top:14px">' + ik('alert') + '<span>Basis data masih kosong. Pengelola perlu membuka halaman <a href="admin.html">Administrasi</a>, lalu memilih Isi data simulasi atau Kosongkan untuk uji coba.</span></div>'); return; }
       if (a.akun_demo) {
         isi('akun-demo', '<div class="akun-demo"><div class="tebal" style="margin-bottom:8px">Akun peragaan (data simulasi)</div><div class="baris">' +
           a.akun_demo.map(function (x) { return '<button type="button" class="tombol garis kecil" data-aksi="masuk-demo" data-u="' + h(x.username) + '" data-s="' + h(x.sandi) + '">' + h(x.peran) + '</button>'; }).join('') +
