@@ -295,7 +295,7 @@ body{padding:24px 16px}
   <div class="panel">
     <div class="panel-kepala"><h3>3. Kosongkan untuk uji coba</h3></div>
     <div class="panel-isi"><form data-aksi="admin.kosongkan" data-konfirmasi="SEMUA data kecuali materi edukasi dan daftar sekolah akan dihapus. Lanjutkan?">
-      <div class="catatan-info"><span>Menghapus semua data kecuali materi edukasi dan daftar sekolah, mengatur mode uji coba, dan membuat akun pertama sebagai <b>Admin</b> (Petugas UKS dengan hak kelola akun pengguna). Akun lain dibuat Admin melalui menu akun › Kelola akun pengguna di aplikasi.</span></div>
+      <div class="catatan-info"><span>Menghapus semua data kecuali materi edukasi dan daftar sekolah, mengatur mode uji coba, dan membuat akun pertama sebagai <b>Admin</b>, yaitu satu-satunya akun yang dapat mengelola akun pengguna. Akun lain dibuat oleh Admin melalui menu akun › Kelola akun pengguna di aplikasi.</span></div>
       <div class="form-grid">
         <div class="bidang"><label>Nama Petugas UKS</label><input name="nama" class="masukan" required></div>
         <div class="bidang"><label>Nama pengguna</label><input name="username" class="masukan" required autocomplete="off"></div>
@@ -313,7 +313,7 @@ body{padding:24px 16px}
         <div class="bidang"><label>Nama pengguna</label><input name="username" class="masukan" required autocomplete="off"></div>
         <div class="bidang"><label>Kata sandi awal</label><input name="sandi" class="masukan" type="password" required minlength="8" autocomplete="new-password"></div>
       </div>
-      <label class="cek"><input type="checkbox" name="kelola_akun" value="ya"> Beri hak kelola akun pengguna (Admin)</label>
+      <div class="catatan-info"><span>Akun dibuat sebagai Petugas UKS biasa, tanpa hak Admin. Untuk menjadikan akun ini Admin, gunakan bagian 6.</span></div>
       <div><button class="tombol">Buat akun</button></div><div class="hasil"></div>
     </form></div>
   </div>
@@ -328,14 +328,14 @@ body{padding:24px 16px}
   </div>
 
   <div class="panel">
-    <div class="panel-kepala"><h3>6. Hak kelola akun pengguna (Admin)</h3></div>
+    <div class="panel-kepala"><h3>6. Tetapkan Admin (serah terima)</h3></div>
     <div class="panel-isi"><form data-aksi="admin.hak_kelola">
-      <div class="catatan-info"><span>Memberi atau mencabut hak kelola akun pengguna pada akun Petugas UKS, misalnya bila belum ada Admin atau satu-satunya Admin terkunci. Akun yang diberi hak juga diaktifkan kembali. Dalam penggunaan biasa, hak ini diatur Admin melalui aplikasi.</span></div>
+      <div class="catatan-info"><span>Admin hanya <b>satu</b>, yaitu satu-satunya akun yang dapat menambah, mengubah, dan menghapus akun pengguna. Menetapkan akun Petugas UKS sebagai Admin otomatis mencabut hak Admin dari akun lain. Gunakan untuk penetapan Admin pertama, serah terima kepada pengelola aplikasi, atau pemulihan bila Admin terkunci. Akun yang ditetapkan juga diaktifkan kembali.</span></div>
       <div class="form-grid dua">
         <div class="bidang"><label>Nama pengguna (Petugas UKS)</label><input name="username" class="masukan" required autocomplete="off"></div>
-        <div class="bidang"><label>Tindakan</label><select name="beri" class="pilihan"><option value="ya">Beri hak kelola akun</option><option value="tidak">Cabut hak kelola akun</option></select></div>
+        <div class="bidang"><label>Tindakan</label><select name="beri" class="pilihan"><option value="ya">Tetapkan sebagai Admin</option><option value="tidak">Cabut hak Admin</option></select></div>
       </div>
-      <div><button class="tombol">Simpan hak</button></div><div class="hasil"></div>
+      <div><button class="tombol">Simpan</button></div><div class="hasil"></div>
     </form></div>
   </div>
 </div>
@@ -356,7 +356,6 @@ body{padding:24px 16px}
       var payload = { kunci_admin: kunci };
       new FormData(f).forEach(function (v, k) { payload[k] = v; });
       if (f.dataset.aksi === 'admin.hak_kelola') payload.beri = payload.beri === 'ya';
-      if (f.dataset.aksi === 'admin.buat_petugas') payload.kelola_akun = payload.kelola_akun === 'ya';
       tombol.disabled = true; tampil(hasil, 'Memproses…');
       fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: null, aksi: f.dataset.aksi, payload: payload }) })
         .then(function (r) { return r.json(); })
@@ -365,9 +364,9 @@ body{padding:24px 16px}
           var d = j.data, t;
           if (f.dataset.aksi === 'admin.status') t = 'Mode: ' + d.mode + '\nVersi data: ' + d.versi + '\nWaktu server (WIB): ' + d.waktu_server + '\n\nJumlah baris:\n' + Object.keys(d.jumlah).map(function (k) { return '  ' + k + ': ' + d.jumlah[k]; }).join('\n');
           else if (f.dataset.aksi === 'admin.isi_simulasi') t = 'Selesai. Mode peragaan; ' + d.anak + ' data anak fiktif.';
-          else if (f.dataset.aksi === 'admin.kosongkan') t = 'Selesai. Mode uji coba. Akun Admin (Petugas UKS dengan hak kelola akun): ' + d.username + '. Sekolah: ' + d.sekolah + ', materi: ' + d.materi + '.';
-          else if (f.dataset.aksi === 'admin.buat_petugas') t = 'Akun Petugas UKS dibuat: ' + d.username + (d.kelola_akun ? ' (Admin, dengan hak kelola akun).' : ' (tanpa hak kelola akun).');
-          else if (f.dataset.aksi === 'admin.hak_kelola') t = d.kelola_akun ? 'Hak kelola akun diberikan kepada ' + d.username + '. Akun ini sekarang Admin.' : 'Hak kelola akun dicabut dari ' + d.username + '.';
+          else if (f.dataset.aksi === 'admin.kosongkan') t = 'Selesai. Mode uji coba. Akun Admin: ' + d.username + '. Sekolah: ' + d.sekolah + ', materi: ' + d.materi + '.';
+          else if (f.dataset.aksi === 'admin.buat_petugas') t = 'Akun Petugas UKS dibuat: ' + d.username + ' (tanpa hak Admin).';
+          else if (f.dataset.aksi === 'admin.hak_kelola') t = d.kelola_akun ? d.username + ' sekarang satu-satunya Admin.' + (d.dicabut && d.dicabut.length ? ' Hak Admin dicabut dari: ' + d.dicabut.join(', ') + '.' : '') : 'Hak Admin dicabut dari ' + d.username + '. Tetapkan Admin baru agar akun pengguna tetap dapat dikelola.';
           else t = 'Kata sandi sementara untuk ' + d.username + ': ' + d.sandi + '\nSampaikan langsung kepada pemilik akun; tidak ditampilkan lagi.';
           tampil(hasil, t);
           f.querySelectorAll('input[type=password]').forEach(function (i) { i.value = ''; });
