@@ -354,7 +354,7 @@ var Logika = (function () {
     var SKEMA = {
         Pengaturan: ['id', 'nilai'],
         Sekolah: ['id', 'nama', 'alamat'],
-        Pengguna: ['id', 'username', 'nama', 'peran', 'sekolah_id', 'telepon', 'salt', 'hash', 'aktif', 'dibuat', 'kelola_akun'],
+        Pengguna: ['id', 'username', 'nama', 'peran', 'sekolah_id', 'telepon', 'salt', 'hash', 'aktif', 'dibuat', 'kelola_akun', 'kelola_sekolah'],
         Sesi: ['id', 'user_id', 'kedaluwarsa'],
         Anak: ['id', 'nama', 'tgl_lahir', 'jk', 'sekolah_id', 'kelas', 'ortu_id', 'jadwal_ukur', 'catatan', 'dibuat', 'diubah'],
         Skrining: ['id', 'anak_id', 'tanggal', 'petugas_id', 'nyeri', 'berlubang', 'gusi', 'sulit_makan', 'catatan',
@@ -677,10 +677,12 @@ var Logika = (function () {
         r[k] = o[k]; }); return r; }
     function zTeks(z) { return z === '' || z == null ? '' : (Number(z) > 0 ? '+' : '') + String(z).replace('.', ',').replace('-', '\u2212'); }
     function profil(u, ix) {
-        return { id: u.id, username: u.username, nama: u.nama, peran: u.peran, peran_label: PERAN[u.peran], sekolah_id: u.sekolah_id, sekolah: u.sekolah_id ? namaSekolah(ix, u.sekolah_id) : '', kelola_akun: u.kelola_akun === 'ya' };
+        return { id: u.id, username: u.username, nama: u.nama, peran: u.peran, peran_label: PERAN[u.peran], sekolah_id: u.sekolah_id, sekolah: u.sekolah_id ? namaSekolah(ix, u.sekolah_id) : '', kelola_akun: u.kelola_akun === 'ya', kelola_sekolah: bolehKelolaSekolah(u) };
     }
     /** Hak kelola akun pengguna ("Admin"): hanya akun Petugas UKS yang diberi hak ini. */
     function bolehKelolaAkun(u) { return !!u && u.peran === 'petugas' && u.kelola_akun === 'ya'; }
+    /** Izin Daftar sekolah: Admin, atau Petugas UKS yang diberi izin oleh Admin (kolom kelola_sekolah = 'ya'). */
+    function bolehKelolaSekolah(u) { return bolehKelolaAkun(u) || (!!u && u.peran === 'petugas' && u.kelola_sekolah === 'ya'); }
     function wajibKelolaAkun(ctx, menu) { if (!bolehKelolaAkun(ctx.user))
         galat('Menu ' + (menu || 'Kelola akun pengguna') + ' hanya tersedia untuk akun Admin.'); }
     function centang(v) { return v === true || v === 'ya' || v === 'on' || v === 'true'; }
@@ -847,7 +849,7 @@ var Logika = (function () {
             (anakOrtu[a.ortu_id] = anakOrtu[a.ortu_id] || []).push(a.id); });
         return {
             pengguna: ctx.s.semua('Pengguna').map(function (u) {
-                return { id: u.id, username: u.username, nama: u.nama, peran: u.peran, peran_label: PERAN[u.peran], sekolah_id: u.sekolah_id, sekolah: u.sekolah_id ? namaSekolah(ix, u.sekolah_id) : '', telepon: u.telepon, aktif: u.aktif !== 'tidak', kelola_akun: bolehKelolaAkun(u), saya: u.id === ctx.user.id, anak: anakOrtu[u.id] || [] };
+                return { id: u.id, username: u.username, nama: u.nama, peran: u.peran, peran_label: PERAN[u.peran], sekolah_id: u.sekolah_id, sekolah: u.sekolah_id ? namaSekolah(ix, u.sekolah_id) : '', telepon: u.telepon, aktif: u.aktif !== 'tidak', kelola_akun: bolehKelolaAkun(u), kelola_sekolah: bolehKelolaSekolah(u), saya: u.id === ctx.user.id, anak: anakOrtu[u.id] || [] };
             }).sort(function (a, b) { return a.peran === b.peran ? (a.nama < b.nama ? -1 : 1) : (a.peran < b.peran ? 1 : -1); }),
             sekolah: ctx.s.semua('Sekolah').map(function (x) { return { id: x.id, nama: x.nama, alamat: x.alamat }; })
         };
@@ -863,7 +865,9 @@ var Logika = (function () {
             aktif: p.aktif === false || p.aktif === 'tidak' ? 'tidak' : 'ya',
             // Hak Admin hanya satu dan tidak dapat diberikan dari aplikasi; hanya dapat dipindahkan
             // melalui halaman admin (admin.hak_kelola dengan kunci admin). Nilai dari formulir diabaikan.
-            kelola_akun: ''
+            kelola_akun: '',
+            // Izin Daftar sekolah diberikan Admin per akun Petugas UKS (Admin sendiri selalu memilikinya).
+            kelola_sekolah: ''
         };
         if (!/^[a-z0-9._-]{3,40}$/.test(data.username))
             galat('Nama pengguna hanya boleh huruf kecil, angka, titik, garis bawah, atau tanda hubung (3–40 karakter).');
@@ -871,6 +875,8 @@ var Logika = (function () {
             galat('Sekolah wajib dipilih untuk akun guru.');
         if (data.peran !== 'guru')
             data.sekolah_id = '';
+        if (data.peran === 'petugas' && centang(p.kelola_sekolah))
+            data.kelola_sekolah = 'ya';
         var ganda = ctx.s.saring('Pengguna', function (u) { return u.username === data.username && u.id !== teks(p.id); })[0];
         if (ganda)
             galat('Nama pengguna "' + data.username + '" sudah dipakai.');
@@ -881,10 +887,11 @@ var Logika = (function () {
             if (teks(p.id) === ctx.user.id && (data.aktif === 'tidak' || data.peran !== 'petugas'))
                 galat('Anda tidak dapat menonaktifkan atau mengubah peran akun Anda sendiri.');
             data.kelola_akun = data.peran === 'petugas' ? lama.kelola_akun || '' : '';
+            var izinLama = (lama.kelola_sekolah || '') === 'ya', izinBaru = data.kelola_sekolah === 'ya';
             ctx.s.ubah('Pengguna', teks(p.id), data);
             if (data.aktif === 'tidak')
                 ctx.s.saring('Sesi', function (x) { return x.user_id === lama.id; }).forEach(function (x) { ctx.s.hapus('Sesi', x.id); });
-            ctx.s.catat({ id: idAcak(ctx, 'LG'), waktu: ctx.now, user_id: ctx.user.id, aksi: 'pengguna.ubah', detail: data.username });
+            ctx.s.catat({ id: idAcak(ctx, 'LG'), waktu: ctx.now, user_id: ctx.user.id, aksi: 'pengguna.ubah', detail: data.username + (izinBaru === izinLama ? '' : izinBaru ? '; diberi izin Daftar sekolah' : '; izin Daftar sekolah dicabut') });
             return { id: teks(p.id) };
         }
         var sandi = teks(p.sandi);
@@ -896,7 +903,7 @@ var Logika = (function () {
         data.hash = hashSandi(salt, sandi);
         data.dibuat = ctx.now;
         ctx.s.tambah('Pengguna', data);
-        ctx.s.catat({ id: idAcak(ctx, 'LG'), waktu: ctx.now, user_id: ctx.user.id, aksi: 'pengguna.tambah', detail: data.username });
+        ctx.s.catat({ id: idAcak(ctx, 'LG'), waktu: ctx.now, user_id: ctx.user.id, aksi: 'pengguna.tambah', detail: data.username + (data.kelola_sekolah === 'ya' ? '; diberi izin Daftar sekolah' : '') });
         return { id: data.id };
     });
     aksi('pengguna.reset', ['petugas'], true, function (ctx, p) {
@@ -984,11 +991,15 @@ var Logika = (function () {
             .map(function (u) { return { v: u.id, l: u.nama + ' (' + u.username + ')' }; }));
         return hasil;
     });
-    // ---- Sekolah (semua Petugas UKS) -------------------------------------------
+    // ---- Sekolah ----------------------------------------------------------------
+    // Semua Petugas UKS dan guru dapat membaca daftar sekolah (dipakai formulir). Menambah dan
+    // mengubah sekolah hanya untuk Admin dan Petugas UKS yang diberi izin oleh Admin.
     aksi('sekolah.daftar', ['petugas', 'guru'], false, function (ctx) {
         return ctx.s.semua('Sekolah').map(function (x) { return { id: x.id, nama: x.nama, alamat: x.alamat }; }).sort(function (a, b) { return a.nama < b.nama ? -1 : 1; });
     });
     aksi('sekolah.simpan', ['petugas'], true, function (ctx, p) {
+        if (!bolehKelolaSekolah(ctx.user))
+            galat('Daftar sekolah hanya dapat dikelola Admin dan Petugas UKS yang diberi izin oleh Admin.');
         var data = { nama: wajib(p.nama, 'Nama sekolah'), alamat: teks(p.alamat) };
         var ganda = ctx.s.saring('Sekolah', function (x) { return x.nama.toLowerCase() === data.nama.toLowerCase() && x.id !== teks(p.id); })[0];
         if (ganda)
@@ -2076,7 +2087,7 @@ var DataSimulasi = (function () {
         var tetap = { 21: ['S-01', '3', 'Perempuan', '2017-05-12'], 52: ['S-01', '4', 'Laki-laki'], 34: ['S-02', '3', 'Perempuan', '2018-03-15'], 67: ['S-02', '3', 'Laki-laki'], 78: ['S-03', '1', 'Laki-laki'], 89: ['S-04', '2', 'Perempuan'] };
         var slot = [];
         sekolah.forEach(function (s) {
-            var sisa = s.kuota - Object.keys(tetap).filter(function (k) { return tetap[k][0] === s.id; }).length;
+            var sisa = s.kuota - Object.keys(tetap).filter(function (k) { return tetap[Number(k)][0] === s.id; }).length;
             for (var i = 0; i < sisa; i++)
                 slot.push(s.id);
         });
@@ -2840,7 +2851,7 @@ var DataSimulasi = (function () {
         m.innerHTML = '<div class="menu-akun"><div class="info"><div class="tebal">' + h(S.user.nama) + '</div><div class="kecil redup">' + h(S.user.kelola_akun ? 'Admin • ' + S.user.peran_label : S.user.peran_label) + (S.user.sekolah ? ' • ' + h(S.user.sekolah) : '') + '</div></div>' +
             (S.user.kelola_akun ? '<button ' + navAttr('pengguna') + '>' + ik('users') + ' Kelola akun pengguna</button>' : '') +
             (S.user.kelola_akun ? '<button ' + navAttr('log') + '>' + ik('clock') + ' Log aktivitas</button>' : '') +
-            (S.user.peran === 'petugas' ? '<button ' + navAttr('sekolah') + '>' + ik('school') + ' Daftar sekolah</button>' : '') +
+            (S.user.kelola_sekolah ? '<button ' + navAttr('sekolah') + '>' + ik('school') + ' Daftar sekolah</button>' : '') +
             '<button data-aksi="ganti-sandi">' + ik('key') + ' Ganti kata sandi</button>' +
             (window.ServerTiruan ? '<button data-aksi="reset-demo">' + ik('refresh') + ' Atur ulang data peragaan</button>' : '') +
             '<button data-aksi="keluar">' + ik('logout') + ' Keluar</button></div>';
@@ -2867,11 +2878,11 @@ var DataSimulasi = (function () {
         var p = {};
         Object.keys(t.dataset).forEach(function (k) { if (/^p[A-Z]/.test(k))
             p[k.charAt(1).toLowerCase() + k.slice(2)] = t.dataset[k]; });
-        buka(t.dataset.hal, p);
+        buka(t.dataset.hal || '', p);
     };
     FORM.konfirmasi = async function () { var fn = S.konfirmasiFn; tutupModal(); if (fn)
         await fn(); };
-    AKSI['ganti-hal'] = function (t) { S.param.hal = Number(t.dataset.no); (TABEL[t.dataset.tabel] || muatHalaman)(); };
+    AKSI['ganti-hal'] = function (t) { S.param.hal = Number(t.dataset.no); (TABEL[t.dataset.tabel || ''] || muatHalaman)(); };
     var TABEL = {};
     // =====================================================================
     // PETUGAS — Dashboard
@@ -2917,7 +2928,7 @@ var DataSimulasi = (function () {
         else if (j === 'hubungi_ortu')
             hubungi({ tujuan: 'ortu', anak_id: t.dataset.anak });
         else if (j === 'verifikasi_skrining')
-            bukaVerifikasiSkrining(t.dataset.ref);
+            bukaVerifikasiSkrining(t.dataset.ref || '');
         else if (j === 'pertumbuhan')
             buka('pertumbuhan', { anak_id: t.dataset.anak });
         else if (j === 'agenda')
@@ -3001,7 +3012,7 @@ var DataSimulasi = (function () {
     };
     KETIK['anak-cari'] = tunda(function (t) { S.param.q = t.value; S.param.hal = 1; TABEL.anak(); }, 300);
     UBAH['anak-saring'] = function (t) { S.param[t.name] = t.value; S.param.hal = 1; TABEL.anak(); };
-    AKSI['anak-tambah'] = function () { formAnak(null); };
+    AKSI['anak-tambah'] = function () { formAnak(); };
     AKSI['anak-ubah'] = function (t) { formAnak(t.dataset.id); };
     async function formAnak(id) {
         var hasil = await Promise.all([daftarSekolah(), api('ortu.pilihan'), id ? api('anak.detail', { id: id }) : api('anak.saran_id')]);
@@ -3187,7 +3198,7 @@ var DataSimulasi = (function () {
             buka('anak');
     };
     // Verifikasi skrining
-    AKSI['verifikasi-skrining'] = function (t) { bukaVerifikasiSkrining(t.dataset.id); };
+    AKSI['verifikasi-skrining'] = function (t) { bukaVerifikasiSkrining(t.dataset.id || ''); };
     async function bukaVerifikasiSkrining(id) {
         var d = await api('skrining.detail', { id: id }), s = d.skrining;
         S.verifId = id;
@@ -3253,7 +3264,7 @@ var DataSimulasi = (function () {
     AKSI['ruj-pilih'] = function (t) {
         S.param.id = t.dataset.id;
         document.querySelectorAll('#tabel-ruj tr').forEach(function (tr) { tr.classList.toggle('pilih', !!tr.querySelector('[data-id="' + t.dataset.id + '"]')); });
-        muatRingkasRujukan(t.dataset.id).then(function () { el('ruj-ringkas').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
+        muatRingkasRujukan(t.dataset.id || '').then(function () { el('ruj-ringkas').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
     };
     async function muatRingkasRujukan(id) {
         var r = await api('rujukan.detail', { id: id });
@@ -3526,9 +3537,9 @@ var DataSimulasi = (function () {
         if (S.hal === 'edukasi')
             muatEdu();
         if (el('modal-akar').innerHTML)
-            bukaMateri(t.dataset.id);
+            bukaMateri(t.dataset.id || '');
     };
-    AKSI['materi-buka'] = function (t) { bukaMateri(t.dataset.id); };
+    AKSI['materi-buka'] = function (t) { bukaMateri(t.dataset.id || ''); };
     async function bukaMateri(id) {
         var m = await api('materi.detail', { id: id });
         S.cache.materi = m;
@@ -3604,7 +3615,7 @@ var DataSimulasi = (function () {
         document.querySelectorAll('#kom-filter button').forEach(function (b) { b.classList.toggle('aktif', b === t); });
         muatDaftarKom();
     };
-    AKSI['kom-buka'] = function (t) { bukaPc(t.dataset.id); };
+    AKSI['kom-buka'] = function (t) { bukaPc(t.dataset.id || ''); };
     AKSI['kom-kembali'] = function () { el('kom').classList.remove('buka-chat'); };
     async function bukaPc(id, draf, diam) {
         var d = await api('pesan.buka', { id: id });
@@ -3723,7 +3734,7 @@ var DataSimulasi = (function () {
     };
     function namaBerkasLaporan(ext) {
         var d = S.cache.lap;
-        return 'Laporan SIRUKA PENTING ' + ({ ringkasan: 'Ringkasan', gigi: 'Skrining Gigi', pertumbuhan: 'Pertumbuhan' }[d.jenis]) + ' ' + (d.periode === 'semua' ? 'Semua Periode' : d.periode) + '.' + ext;
+        return 'Laporan SIRUKA PENTING ' + { ringkasan: 'Ringkasan', gigi: 'Skrining Gigi', pertumbuhan: 'Pertumbuhan' }[d.jenis] + ' ' + (d.periode === 'semua' ? 'Semua Periode' : d.periode) + '.' + ext;
     }
     function unduh(isiBerkas, tipe, nama) {
         var blob = new Blob([isiBerkas], { type: tipe }), url = URL.createObjectURL(blob), a = document.createElement('a');
@@ -3774,10 +3785,10 @@ var DataSimulasi = (function () {
         S.cache.pengguna = d;
         var jml = function (f) { return d.pengguna.filter(f).length; };
         k.innerHTML = '<div class="kepala"><div><h2>Kelola akun pengguna</h2><p>Tambah, ubah, nonaktifkan, setel ulang kata sandi, atau hapus akun Petugas UKS, guru, dan orang tua. Menu ini hanya untuk akun Admin.</p></div><div class="ujung baris"><button class="tombol" data-aksi="pengguna-form">' + ik('plus') + ' Tambah akun</button></div></div>' +
-            '<div class="catatan-info" style="margin-bottom:14px">' + ik('users') + '<span>Hanya ada <b>satu Admin</b>. Petugas UKS lain tidak dapat mengelola akun, dan hak Admin tidak dapat diberikan dari aplikasi. Pemindahan hak Admin (serah terima) dilakukan pengelola melalui halaman administrasi. Petugas UKS: ' + jml(function (u) { return u.peran === 'petugas'; }) + ' • Guru: ' + jml(function (u) { return u.peran === 'guru'; }) + ' • Orang tua: ' + jml(function (u) { return u.peran === 'ortu'; }) + '</span></div>' +
+            '<div class="catatan-info" style="margin-bottom:14px">' + ik('users') + '<span>Hanya ada <b>satu Admin</b>. Petugas UKS lain tidak dapat mengelola akun, dan hak Admin tidak dapat diberikan dari aplikasi. Pemindahan hak Admin (serah terima) dilakukan pengelola melalui halaman administrasi. Izin membuka Daftar sekolah dapat Anda berikan kepada Petugas UKS tertentu melalui tombol Ubah. Petugas UKS: ' + jml(function (u) { return u.peran === 'petugas'; }) + ' • Guru: ' + jml(function (u) { return u.peran === 'guru'; }) + ' • Orang tua: ' + jml(function (u) { return u.peran === 'ortu'; }) + '</span></div>' +
             '<div class="panel"><div class="panel-kepala"><h3>' + ik('users') + ' Akun pengguna (' + d.pengguna.length + ')</h3></div><div class="tabel-bungkus"><table class="tabel"><thead><tr><th>Nama</th><th>Nama pengguna</th><th>Peran</th><th>Sekolah / anak terhubung</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' +
             (d.pengguna.length ? d.pengguna.map(function (u) {
-                return '<tr><td class="tebal">' + h(u.nama) + (u.saya ? ' <span class="kecil redup">(Anda)</span>' : '') + '</td><td>' + h(u.username) + '</td><td>' + h(u.peran_label) + (u.kelola_akun ? ' <span class="lencana l-biru">' + ik('lock') + 'Admin</span>' : '') + '</td><td>' + h(u.peran === 'guru' ? u.sekolah : u.peran === 'ortu' ? (u.anak.join(', ') || '— belum terhubung —') : '-') + '</td><td>' + (u.aktif ? lencana('selesai', 'Aktif') : lencana('belum_skrining', 'Nonaktif')) + '</td>' +
+                return '<tr><td class="tebal">' + h(u.nama) + (u.saya ? ' <span class="kecil redup">(Anda)</span>' : '') + '</td><td>' + h(u.username) + '</td><td>' + h(u.peran_label) + (u.kelola_akun ? ' <span class="lencana l-biru">' + ik('lock') + 'Admin</span>' : u.kelola_sekolah ? ' <span class="lencana l-hijau">' + ik('school') + 'Daftar sekolah</span>' : '') + '</td><td>' + h(u.peran === 'guru' ? u.sekolah : u.peran === 'ortu' ? (u.anak.join(', ') || '— belum terhubung —') : '-') + '</td><td>' + (u.aktif ? lencana('selesai', 'Aktif') : lencana('belum_skrining', 'Nonaktif')) + '</td>' +
                     '<td class="baris" style="gap:6px;flex-wrap:nowrap"><button class="tombol garis kecil" data-aksi="pengguna-form" data-id="' + h(u.id) + '">Ubah</button><button class="tombol garis kecil" data-aksi="pengguna-reset" data-id="' + h(u.id) + '">Setel ulang sandi</button>' +
                     (u.saya ? '' : '<button class="tombol bahaya kecil" data-aksi="pengguna-hapus" data-id="' + h(u.id) + '">Hapus</button>') + '</td></tr>';
             }).join('') : '<tr><td colspan="6" class="redup">Belum ada akun.</td></tr>') + '</tbody></table></div></div>';
@@ -3792,11 +3803,14 @@ var DataSimulasi = (function () {
             '<div id="pg-sekolah"' + (u.peran === 'guru' ? '' : ' hidden') + '>' + bidang('Sekolah', '<select class="pilihan" name="sekolah_id">' + opsiHtml(d.sekolah.map(function (s) { return { v: s.id, l: s.nama }; }), u.sekolah_id || '', '— Pilih —') + '</select>', '', d.sekolah.length ? '' : 'Belum ada sekolah. Tambahkan melalui menu akun › Daftar sekolah.') + '</div>' +
             bidang('Telepon (opsional)', '<input class="masukan" name="telepon" value="' + h(u.telepon || '') + '">') +
             (u.id ? '' : bidang('Kata sandi awal', '<input class="masukan" name="sandi" type="text" autocomplete="off">', '', 'Minimal 6 karakter. Sampaikan kepada pengguna dan minta diganti setelah masuk.')) +
+            // Izin Daftar sekolah hanya untuk Petugas UKS selain Admin (Admin selalu memilikinya).
+            (u.kelola_akun ? '' : '<label class="cek penuh" id="pg-izin-sekolah"' + (u.peran === 'petugas' ? '' : ' hidden') + '><input type="checkbox" name="kelola_sekolah"' + (u.kelola_sekolah ? ' checked' : '') + '> Izinkan membuka dan mengelola Daftar sekolah</label>') +
             '<label class="cek penuh"><input type="checkbox" name="aktif"' + (u.aktif ? ' checked' : '') + (saya ? ' disabled' : '') + '> Akun aktif</label>' +
             (saya ? '<p class="kecil redup penuh" style="margin:0">Peran dan status aktif akun Anda sendiri tidak dapat diubah dari akun ini.</p>' : '') +
             '</div>', 'Simpan');
     };
-    UBAH['pengguna-peran'] = function (t) { el('pg-sekolah').hidden = t.value !== 'guru'; };
+    UBAH['pengguna-peran'] = function (t) { el('pg-sekolah').hidden = t.value !== 'guru'; var izin = document.getElementById('pg-izin-sekolah'); if (izin)
+        izin.hidden = t.value !== 'petugas'; };
     FORM.pengguna = async function (d) {
         d.id = S.penggunaId;
         var u = d.id ? S.cache.pengguna.pengguna.filter(function (x) { return x.id === d.id; })[0] : null;
@@ -3871,9 +3885,13 @@ var DataSimulasi = (function () {
         }, true);
     };
     // =====================================================================
-    // PETUGAS — Daftar sekolah (semua Petugas UKS)
+    // PETUGAS — Daftar sekolah (Admin dan Petugas UKS yang diberi izin oleh Admin)
     // =====================================================================
     HAL['petugas:sekolah'] = async function (k, p, no) {
+        if (!S.user.kelola_sekolah) {
+            k.innerHTML = kosongHtml('Daftar sekolah hanya dapat dibuka Admin dan Petugas UKS yang diberi izin oleh Admin.');
+            return;
+        }
         var d = await api('sekolah.daftar');
         if (!aktif(no))
             return;
@@ -4087,52 +4105,57 @@ var DataSimulasi = (function () {
     // =====================================================================
     // Penangan peristiwa global
     // =====================================================================
+    /** Elemen sasaran peristiwa. Tombol, isian, dan ikon di dalamnya sama-sama memakai dataset/closest. */
+    function sasaran(ev) { return ev.target; }
     document.addEventListener('click', function (ev) {
-        if (ev.target.classList && ev.target.classList.contains('modal-latar')) {
+        var s = sasaran(ev);
+        if (s.classList && s.classList.contains('modal-latar')) {
             tutupModal();
             return;
         }
-        var t = ev.target.closest('[data-aksi]');
+        const t = s.closest('[data-aksi]');
         var menu = el('menu-akun');
-        if (menu && menu.innerHTML && (!t || t.dataset.aksi !== 'menu-akun') && !ev.target.closest('.menu-akun'))
+        if (menu && menu.innerHTML && (!t || t.dataset.aksi !== 'menu-akun') && !s.closest('.menu-akun'))
             menu.innerHTML = '';
         if (!t || t.disabled)
             return;
-        var fn = AKSI[t.dataset.aksi];
+        const fn = AKSI[t.dataset.aksi || ''];
         if (!fn)
             return;
         ev.preventDefault();
         Promise.resolve().then(function () { return fn(t, ev); }).catch(function (e) { toast(e.message, 'galat'); });
     });
     document.addEventListener('keydown', function (ev) {
+        var s = sasaran(ev);
         if (ev.key === 'Escape' && el('modal-akar').innerHTML)
             tutupModal();
-        if (ev.key === 'Enter' && (ev.target.getAttribute('role') === 'button'))
-            ev.target.click();
-        if (ev.key === 'Enter' && !ev.shiftKey && ev.target.matches && ev.target.matches('textarea[data-enter-kirim]')) {
+        if (ev.key === 'Enter' && (s.getAttribute('role') === 'button'))
+            s.click();
+        if (ev.key === 'Enter' && !ev.shiftKey && s.matches && s.matches('textarea[data-enter-kirim]')) {
             ev.preventDefault();
-            var f = ev.target.form;
-            f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+            var f = s.form;
+            if (f)
+                f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
         }
     });
     document.addEventListener('change', function (ev) {
-        var t = ev.target.closest('[data-ubah]');
-        if (t && UBAH[t.dataset.ubah])
-            Promise.resolve().then(function () { return UBAH[t.dataset.ubah](ev.target.dataset.ubah ? ev.target : t, ev); }).catch(function (e) { toast(e.message, 'galat'); });
-        var t2 = ev.target !== t && ev.target.dataset && ev.target.dataset.ubah && UBAH[ev.target.dataset.ubah];
-        if (t2 && t && t !== ev.target) { /* sudah ditangani di atas */ }
+        const s = sasaran(ev), t = s.closest('[data-ubah]');
+        const fn = t && UBAH[t.dataset.ubah || ''];
+        if (t && fn)
+            Promise.resolve().then(function () { return fn(s.dataset.ubah ? s : t, ev); }).catch(function (e) { toast(e.message, 'galat'); });
     });
     document.addEventListener('input', function (ev) {
-        var t = ev.target.closest('[data-ketik]');
-        if (t && KETIK[t.dataset.ketik])
-            KETIK[t.dataset.ketik](ev.target.dataset.ketik ? ev.target : t, ev);
+        const s = sasaran(ev), t = s.closest('[data-ketik]');
+        const fn = t && KETIK[t.dataset.ketik || ''];
+        if (t && fn)
+            fn(s.dataset.ketik ? s : t, ev);
     });
     document.addEventListener('submit', function (ev) {
-        var f = ev.target.closest('form[data-form]');
+        const f = ev.target.closest('form[data-form]');
         if (!f)
             return;
         ev.preventDefault();
-        var fn = FORM[f.dataset.form];
+        const fn = FORM[f.dataset.form || ''];
         if (!fn)
             return;
         var tb = f.querySelector('[type=submit]'), g = f.querySelector('.galat-form'), asli = tb ? tb.innerHTML : '';
