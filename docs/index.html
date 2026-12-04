@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SIRUKA PENTING</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230f9f7f%27/%3E%3Cpath d=%27M16 8v16M8 16h16%27 stroke=%27white%27 stroke-width=%274%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -613,7 +614,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Antropomet
     guru: [['dashboard', 'Dashboard', 'home'], ['siswa', 'Siswa Sekolah', 'users'], ['jadwal', 'Jadwal Skrining', 'calendar'], ['status_rujukan', 'Status Rujukan', 'hospital'], ['edukasi', 'Edukasi', 'book'], ['komunikasi', 'Komunikasi', 'chat'], ['laporan', 'Laporan Sekolah', 'chart']],
     ortu: [['dashboard', 'Dashboard', 'home'], ['profil', 'Profil Anak', 'user'], ['hasil_skrining', 'Hasil Skrining', 'clipboard'], ['rujukan_anak', 'Rujukan Anak', 'hospital'], ['pertumbuhan', 'Pertumbuhan', 'chart'], ['edukasi', 'Edukasi', 'book'], ['komunikasi', 'Komunikasi', 'chat']]
   };
-  var JUDUL_LAIN = { anak_detail: ['Data Anak', 'anak'], pengguna: ['Kelola Pengguna', ''] };
+  var JUDUL_LAIN = { anak_detail: ['Data Anak', 'anak'], pengguna: ['Kelola Akun Pengguna', ''], sekolah: ['Daftar Sekolah', ''] };
+  /** Akun Petugas UKS dengan hak kelola akun ditampilkan sebagai "Admin". */
+  function labelAkun(u) { return u.kelola_akun ? 'Admin' : u.peran_label; }
   var HAL = {}, AKSI = {}, FORM = {}, UBAH = {}, KETIK = {};
 
   function renderKerangka() {
@@ -625,7 +628,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Antropomet
         '<aside class="samping"><div class="logo">' + logo(46) + '<b>SIRUKA<br>PENTING</b></div><nav class="nav" id="nav"></nav>' + daun() + '</aside>' +
         '<div class="utama"><header class="atas"><button class="burger" data-aksi="buka-menu" aria-label="Menu">' + ik('menu') + '</button><h1 id="judul-hal"></h1>' +
         '<span class="lencana-mode ' + (S.mode === 'ujicoba' ? 'uji' : '') + '">' + (S.mode === 'ujicoba' ? 'UJI COBA' : 'DATA SIMULASI') + '</span>' +
-        '<div class="akun"><span class="pemisah"></span><button data-aksi="menu-akun" aria-haspopup="true">' + ik('user', '', 'width:22px;height:22px') + '<span class="nama-akun">' + h(S.user.peran_label) + '</span>' + ik('down') + '</button><div id="menu-akun"></div></div></header>' +
+        '<div class="akun"><span class="pemisah"></span><button data-aksi="menu-akun" aria-haspopup="true">' + ik('user', '', 'width:22px;height:22px') + '<span class="nama-akun">' + h(labelAkun(S.user)) + '</span>' + ik('down') + '</button><div id="menu-akun"></div></div></header>' +
         '<main class="konten" id="konten"></main></div></div>';
     }
     isi('nav', menu.map(function (m) {
@@ -749,8 +752,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Antropomet
   AKSI['menu-akun'] = function () {
     var m = el('menu-akun');
     if (m.innerHTML) { m.innerHTML = ''; return; }
-    m.innerHTML = '<div class="menu-akun"><div class="info"><div class="tebal">' + h(S.user.nama) + '</div><div class="kecil redup">' + h(S.user.peran_label) + (S.user.sekolah ? ' • ' + h(S.user.sekolah) : '') + '</div></div>' +
-      (S.user.peran === 'petugas' ? '<button ' + navAttr('pengguna') + '>' + ik('users') + ' Kelola pengguna</button>' : '') +
+    m.innerHTML = '<div class="menu-akun"><div class="info"><div class="tebal">' + h(S.user.nama) + '</div><div class="kecil redup">' + h(S.user.kelola_akun ? 'Admin • ' + S.user.peran_label : S.user.peran_label) + (S.user.sekolah ? ' • ' + h(S.user.sekolah) : '') + '</div></div>' +
+      (S.user.kelola_akun ? '<button ' + navAttr('pengguna') + '>' + ik('users') + ' Kelola akun pengguna</button>' : '') +
+      (S.user.peran === 'petugas' ? '<button ' + navAttr('sekolah') + '>' + ik('school') + ' Daftar sekolah</button>' : '') +
       '<button data-aksi="ganti-sandi">' + ik('key') + ' Ganti kata sandi</button>' +
       (window.ServerTiruan ? '<button data-aksi="reset-demo">' + ik('refresh') + ' Atur ulang data peragaan</button>' : '') +
       '<button data-aksi="keluar">' + ik('logout') + ' Keluar</button></div>';
@@ -916,7 +920,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Antropomet
       bidang('Jenis kelamin', '<select class="pilihan" name="jk">' + opsiHtml(['Laki-laki', 'Perempuan'], a.jk || '', 'Pilih') + '</select>') +
       bidang('Sekolah', '<select class="pilihan" name="sekolah_id">' + opsiHtml(sek.map(function (s) { return { v: s.id, l: s.nama }; }), a.sekolah_id || '', 'Pilih sekolah') + '</select>') +
       bidang('Kelas', '<select class="pilihan" name="kelas">' + opsiHtml(['1', '2', '3', '4', '5', '6'].map(function (x) { return { v: x, l: 'Kelas ' + x }; }), a.kelas || '', 'Pilih kelas') + '</select>') +
-      bidang('Akun orang tua / wali', '<select class="pilihan" name="ortu_id">' + opsiHtml(ortu.map(function (o) { return { v: o.id, l: o.nama + ' (' + o.username + ')' }; }), a.ortu_id || '', '— Belum terhubung —') + '</select>', 'penuh', 'Akun orang tua dibuat melalui menu akun › Kelola pengguna.') +
+      bidang('Akun orang tua / wali', '<select class="pilihan" name="ortu_id">' + opsiHtml(ortu.map(function (o) { return { v: o.id, l: o.nama + ' (' + o.username + ')' }; }), a.ortu_id || '', '— Belum terhubung —') + '</select>', 'penuh', 'Akun orang tua dibuat oleh Admin melalui menu akun › Kelola akun pengguna.') +
       bidang('Catatan', '<textarea class="masukan" name="catatan">' + h(a.catatan || '') + '</textarea>', 'penuh') + '</div><div id="ganda-slot"></div>', 'Simpan');
   }
   FORM.anak = async function (d) {
@@ -1583,35 +1587,47 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Antropomet
   };
 
   // =====================================================================
-  // PETUGAS — Kelola pengguna
+  // ADMIN — Kelola akun pengguna (Petugas UKS dengan hak kelola akun)
   // =====================================================================
   HAL['petugas:pengguna'] = async function (k, p, no) {
+    if (!S.user.kelola_akun) { k.innerHTML = kosongHtml('Menu Kelola akun pengguna hanya tersedia untuk akun Admin.'); return; }
     var d = await api('pengguna.daftar');
     if (!aktif(no)) return;
     S.cache.pengguna = d;
-    k.innerHTML = '<div class="kepala"><div><h2>Kelola pengguna</h2><p>Akun Petugas UKS, guru, dan orang tua. Hubungkan akun orang tua dengan anak melalui Data Anak › Ubah data.</p></div><div class="ujung baris"><button class="tombol garis" data-aksi="sekolah-form">' + ik('school') + ' Tambah sekolah</button><button class="tombol" data-aksi="pengguna-form">' + ik('plus') + ' Tambah pengguna</button></div></div>' +
-      '<div class="panel"><div class="panel-kepala"><h3>' + ik('users') + ' Pengguna (' + d.pengguna.length + ')</h3></div><div class="tabel-bungkus"><table class="tabel"><thead><tr><th>Nama</th><th>Nama pengguna</th><th>Peran</th><th>Sekolah / anak terhubung</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' +
-      d.pengguna.map(function (u) {
-        return '<tr><td class="tebal">' + h(u.nama) + '</td><td>' + h(u.username) + '</td><td>' + h(u.peran_label) + '</td><td>' + h(u.peran === 'guru' ? u.sekolah : u.peran === 'ortu' ? (u.anak.join(', ') || '— belum terhubung —') : '-') + '</td><td>' + (u.aktif ? lencana('selesai', 'Aktif') : lencana('belum_skrining', 'Nonaktif')) + '</td>' +
-          '<td class="baris" style="gap:6px;flex-wrap:nowrap"><button class="tombol garis kecil" data-aksi="pengguna-form" data-id="' + h(u.id) + '">Ubah</button><button class="tombol garis kecil" data-aksi="pengguna-reset" data-id="' + h(u.id) + '">Setel ulang sandi</button></td></tr>';
-      }).join('') + '</tbody></table></div></div>' +
-      '<div class="panel"><div class="panel-kepala"><h3>' + ik('school') + ' Sekolah (' + d.sekolah.length + ')</h3></div><table class="tabel"><thead><tr><th>Nama sekolah</th><th>Alamat</th><th></th></tr></thead><tbody>' +
-      d.sekolah.map(function (s) { return '<tr><td class="tebal">' + h(s.nama) + '</td><td>' + h(s.alamat || '-') + '</td><td><button class="tombol garis kecil" data-aksi="sekolah-form" data-id="' + h(s.id) + '">Ubah</button></td></tr>'; }).join('') + '</tbody></table></div>';
+    var jml = function (f) { return d.pengguna.filter(f).length; };
+    k.innerHTML = '<div class="kepala"><div><h2>Kelola akun pengguna</h2><p>Tambah, ubah, nonaktifkan, setel ulang kata sandi, atau hapus akun Petugas UKS, guru, dan orang tua. Menu ini hanya untuk akun Admin.</p></div><div class="ujung baris"><button class="tombol" data-aksi="pengguna-form">' + ik('plus') + ' Tambah akun</button></div></div>' +
+      '<div class="catatan-info" style="margin-bottom:14px">' + ik('users') + '<span>Admin adalah akun Petugas UKS yang diberi <b>hak kelola akun</b>; hak ini dapat diberikan atau dicabut melalui tombol Ubah. Admin: ' + jml(function (u) { return u.kelola_akun; }) + ' • Petugas UKS: ' + jml(function (u) { return u.peran === 'petugas'; }) + ' • Guru: ' + jml(function (u) { return u.peran === 'guru'; }) + ' • Orang tua: ' + jml(function (u) { return u.peran === 'ortu'; }) + '</span></div>' +
+      '<div class="panel"><div class="panel-kepala"><h3>' + ik('users') + ' Akun pengguna (' + d.pengguna.length + ')</h3></div><div class="tabel-bungkus"><table class="tabel"><thead><tr><th>Nama</th><th>Nama pengguna</th><th>Peran</th><th>Sekolah / anak terhubung</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' +
+      (d.pengguna.length ? d.pengguna.map(function (u) {
+        return '<tr><td class="tebal">' + h(u.nama) + (u.saya ? ' <span class="kecil redup">(Anda)</span>' : '') + '</td><td>' + h(u.username) + '</td><td>' + h(u.peran_label) + (u.kelola_akun ? ' <span class="lencana l-biru">' + ik('lock') + 'Admin</span>' : '') + '</td><td>' + h(u.peran === 'guru' ? u.sekolah : u.peran === 'ortu' ? (u.anak.join(', ') || '— belum terhubung —') : '-') + '</td><td>' + (u.aktif ? lencana('selesai', 'Aktif') : lencana('belum_skrining', 'Nonaktif')) + '</td>' +
+          '<td class="baris" style="gap:6px;flex-wrap:nowrap"><button class="tombol garis kecil" data-aksi="pengguna-form" data-id="' + h(u.id) + '">Ubah</button><button class="tombol garis kecil" data-aksi="pengguna-reset" data-id="' + h(u.id) + '">Setel ulang sandi</button>' +
+          (u.saya ? '' : '<button class="tombol bahaya kecil" data-aksi="pengguna-hapus" data-id="' + h(u.id) + '">Hapus</button>') + '</td></tr>';
+      }).join('') : '<tr><td colspan="6" class="redup">Belum ada akun.</td></tr>') + '</tbody></table></div></div>';
   };
   AKSI['pengguna-form'] = function (t) {
     var d = S.cache.pengguna, u = d.pengguna.filter(function (x) { return x.id === t.dataset.id; })[0] || { peran: 'ortu', aktif: true };
     S.penggunaId = u.id || '';
-    modalForm(u.id ? 'Ubah pengguna' : 'Tambah pengguna', 'pengguna',
+    var saya = !!u.saya;
+    modalForm(u.id ? 'Ubah akun' : 'Tambah akun', 'pengguna',
       '<div class="form-grid dua">' + bidang('Nama', '<input class="masukan" name="nama" value="' + h(u.nama || '') + '">') +
       bidang('Nama pengguna', '<input class="masukan" name="username" value="' + h(u.username || '') + '" autocomplete="off">', '', 'Huruf kecil, angka, titik, atau garis bawah.') +
-      bidang('Peran', '<select class="pilihan" name="peran" data-ubah="pengguna-peran">' + opsiHtml(Object.keys({ petugas: 1, guru: 1, ortu: 1 }).map(function (x) { return { v: x, l: { petugas: 'Petugas UKS', guru: 'Guru / Pembina UKS', ortu: 'Orang Tua / Wali' }[x] }; }), u.peran) + '</select>') +
-      '<div id="pg-sekolah"' + (u.peran === 'guru' ? '' : ' hidden') + '>' + bidang('Sekolah', '<select class="pilihan" name="sekolah_id">' + opsiHtml(d.sekolah.map(function (s) { return { v: s.id, l: s.nama }; }), u.sekolah_id || '', '— Pilih —') + '</select>') + '</div>' +
+      bidang('Peran', '<select class="pilihan" name="peran" data-ubah="pengguna-peran"' + (saya ? ' disabled' : '') + '>' + opsiHtml(Object.keys({ petugas: 1, guru: 1, ortu: 1 }).map(function (x) { return { v: x, l: { petugas: 'Petugas UKS', guru: 'Guru / Pembina UKS', ortu: 'Orang Tua / Wali' }[x] }; }), u.peran) + '</select>') +
+      '<div id="pg-sekolah"' + (u.peran === 'guru' ? '' : ' hidden') + '>' + bidang('Sekolah', '<select class="pilihan" name="sekolah_id">' + opsiHtml(d.sekolah.map(function (s) { return { v: s.id, l: s.nama }; }), u.sekolah_id || '', '— Pilih —') + '</select>', '', d.sekolah.length ? '' : 'Belum ada sekolah. Tambahkan melalui menu akun › Daftar sekolah.') + '</div>' +
       bidang('Telepon (opsional)', '<input class="masukan" name="telepon" value="' + h(u.telepon || '') + '">') +
       (u.id ? '' : bidang('Kata sandi awal', '<input class="masukan" name="sandi" type="text" autocomplete="off">', '', 'Minimal 6 karakter. Sampaikan kepada pengguna dan minta diganti setelah masuk.')) +
-      '<label class="cek penuh"><input type="checkbox" name="aktif"' + (u.aktif ? ' checked' : '') + '> Akun aktif</label></div>', 'Simpan');
+      '<label class="cek penuh"><input type="checkbox" name="aktif"' + (u.aktif ? ' checked' : '') + (saya ? ' disabled' : '') + '> Akun aktif</label>' +
+      '<label class="cek penuh" id="pg-hak"' + (u.peran === 'petugas' ? '' : ' hidden') + '><input type="checkbox" name="kelola_akun"' + (u.kelola_akun ? ' checked' : '') + (saya ? ' disabled' : '') + '> Hak kelola akun pengguna (Admin): dapat menambah, mengubah, dan menghapus akun lain</label>' +
+      (saya ? '<p class="kecil redup penuh" style="margin:0">Peran, status aktif, dan hak kelola akun milik akun Anda sendiri tidak dapat diubah dari akun ini.</p>' : '') +
+      '</div>', 'Simpan');
   };
-  UBAH['pengguna-peran'] = function (t) { el('pg-sekolah').hidden = t.value !== 'guru'; };
-  FORM.pengguna = async function (d) { d.id = S.penggunaId; await api('pengguna.simpan', d); tutupModal(); toast('Pengguna disimpan.', 'sukses'); S.cache.anakPilihan = null; muatHalaman(); };
+  UBAH['pengguna-peran'] = function (t) { el('pg-sekolah').hidden = t.value !== 'guru'; el('pg-hak').hidden = t.value !== 'petugas'; };
+  FORM.pengguna = async function (d) {
+    d.id = S.penggunaId;
+    var u = d.id ? S.cache.pengguna.pengguna.filter(function (x) { return x.id === d.id; })[0] : null;
+    // Kolom yang dikunci untuk akun sendiri tidak ikut terkirim oleh formulir; isi dengan nilai tetapnya.
+    if (u && u.saya) { d.peran = 'petugas'; d.aktif = true; d.kelola_akun = true; }
+    await api('pengguna.simpan', d); tutupModal(); toast('Akun disimpan.', 'sukses'); S.cache.anakPilihan = null; muatHalaman();
+  };
   AKSI['pengguna-reset'] = function (t) {
     var id = t.dataset.id;
     konfirmasi('Setel ulang kata sandi', 'Kata sandi baru sementara akan dibuat dan sesi pengguna ini diakhiri.', 'Setel ulang', async function () {
@@ -1619,8 +1635,30 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Antropomet
       modalInfo('Kata sandi sementara', '<p style="margin:0">Sampaikan kata sandi sementara berikut kepada <b>' + h(r.username) + '</b> melalui saluran yang aman, lalu minta pengguna menggantinya setelah masuk.</p><div style="font-size:22px;font-weight:800;letter-spacing:2px;text-align:center;background:#f2fbf8;border-radius:10px;padding:12px">' + h(r.sandi) + '</div>');
     });
   };
+  AKSI['pengguna-hapus'] = function (t) {
+    var u = S.cache.pengguna.pengguna.filter(function (x) { return x.id === t.dataset.id; })[0];
+    if (!u) return;
+    konfirmasi('Hapus akun', 'Akun <b>' + h(u.nama) + '</b> (' + h(u.username) + ', ' + h(u.peran_label) + ') akan dihapus permanen dan tidak dapat dipakai masuk lagi.' +
+      (u.peran === 'ortu' && u.anak.length ? '<br><br>Tautan ke anak ' + h(u.anak.join(', ')) + ' akan dilepas.' : '') +
+      '<br><br>Riwayat yang pernah dibuat akun ini (skrining, pengukuran, rujukan, pesan) tetap tersimpan. Bila akun hanya perlu dihentikan sementara, gunakan <b>Ubah › Akun aktif</b>.', 'Hapus akun', async function () {
+      var r = await api('pengguna.hapus', { id: u.id });
+      tutupModal(); toast('Akun ' + r.username + ' dihapus.', 'sukses'); S.cache.anakPilihan = null; muatHalaman();
+    }, true);
+  };
+
+  // =====================================================================
+  // PETUGAS — Daftar sekolah (semua Petugas UKS)
+  // =====================================================================
+  HAL['petugas:sekolah'] = async function (k, p, no) {
+    var d = await api('sekolah.daftar');
+    if (!aktif(no)) return;
+    S.cache.sekolahDaftar = d;
+    k.innerHTML = '<div class="kepala"><div><h2>Daftar sekolah</h2><p>Sekolah peserta program. Akun guru dihubungkan ke sekolah oleh Admin melalui Kelola akun pengguna.</p></div><div class="ujung baris"><button class="tombol" data-aksi="sekolah-form">' + ik('plus') + ' Tambah sekolah</button></div></div>' +
+      '<div class="panel"><div class="panel-kepala"><h3>' + ik('school') + ' Sekolah (' + d.length + ')</h3></div><table class="tabel"><thead><tr><th>Nama sekolah</th><th>Alamat</th><th></th></tr></thead><tbody>' +
+      (d.length ? d.map(function (s) { return '<tr><td class="tebal">' + h(s.nama) + '</td><td>' + h(s.alamat || '-') + '</td><td><button class="tombol garis kecil" data-aksi="sekolah-form" data-id="' + h(s.id) + '">Ubah</button></td></tr>'; }).join('') : '<tr><td colspan="3" class="redup">Belum ada sekolah.</td></tr>') + '</tbody></table></div>';
+  };
   AKSI['sekolah-form'] = function (t) {
-    var s = (S.cache.pengguna.sekolah.filter(function (x) { return x.id === t.dataset.id; })[0]) || {};
+    var s = ((S.cache.sekolahDaftar || []).filter(function (x) { return x.id === t.dataset.id; })[0]) || {};
     S.sekolahId = s.id || '';
     modalForm(s.id ? 'Ubah sekolah' : 'Tambah sekolah', 'sekolah', bidang('Nama sekolah', '<input class="masukan" name="nama" value="' + h(s.nama || '') + '">') + bidang('Alamat (opsional)', '<input class="masukan" name="alamat" value="' + h(s.alamat || '') + '">'), 'Simpan');
   };

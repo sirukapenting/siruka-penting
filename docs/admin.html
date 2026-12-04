@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>SIRUKA PENTING — Administrasi</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230f9f7f%27/%3E%3Cpath d=%27M16 8v16M8 16h16%27 stroke=%27white%27 stroke-width=%274%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -269,7 +270,7 @@ body{padding:24px 16px}
 <div class="wadah">
   <div class="judul"><h1>Administrasi SIRUKA PENTING</h1><a class="ujung" href="./">Buka aplikasi</a></div>
 
-  <div class="catatan-info kuning">Halaman ini untuk pengelola prototipe. Kunci admin adalah nilai rahasia <b>SIRUKA_KUNCI_ADMIN</b> yang Anda atur di Supabase. Kunci hanya dikirim bersama setiap permintaan dan tidak disimpan oleh halaman ini.</div>
+  <div class="catatan-info kuning"><span>Halaman ini untuk pengelola prototipe. Kunci admin adalah nilai rahasia <b>SIRUKA_KUNCI_ADMIN</b> yang Anda atur di Supabase. Kunci hanya dikirim bersama setiap permintaan dan tidak disimpan oleh halaman ini.</span></div>
 
   <div class="panel"><div class="panel-isi">
     <div class="form-grid dua">
@@ -286,7 +287,7 @@ body{padding:24px 16px}
   <div class="panel">
     <div class="panel-kepala"><h3>2. Isi data simulasi (peragaan)</h3></div>
     <div class="panel-isi"><form data-aksi="admin.isi_simulasi" data-konfirmasi="SEMUA data akan diganti dengan data simulasi. Lanjutkan?">
-      <div class="catatan-info">Mengganti <b>semua</b> data dengan data fiktif dan mengatur mode peragaan (akun peragaan tampil di halaman masuk, kata sandi <code>demo123</code>). Tanggal dihitung dari hari ini; jalankan ulang sebelum peragaan.</div>
+      <div class="catatan-info"><span>Mengganti <b>semua</b> data dengan data fiktif dan mengatur mode peragaan (akun peragaan tampil di halaman masuk, kata sandi <code>demo123</code>). Tanggal dihitung dari hari ini; jalankan ulang sebelum peragaan.</span></div>
       <div><button class="tombol bahaya">Isi data simulasi</button></div><div class="hasil"></div>
     </form></div>
   </div>
@@ -294,7 +295,7 @@ body{padding:24px 16px}
   <div class="panel">
     <div class="panel-kepala"><h3>3. Kosongkan untuk uji coba</h3></div>
     <div class="panel-isi"><form data-aksi="admin.kosongkan" data-konfirmasi="SEMUA data kecuali materi edukasi dan daftar sekolah akan dihapus. Lanjutkan?">
-      <div class="catatan-info">Menghapus semua data kecuali materi edukasi dan daftar sekolah, mengatur mode uji coba, dan membuat akun Petugas UKS pertama.</div>
+      <div class="catatan-info"><span>Menghapus semua data kecuali materi edukasi dan daftar sekolah, mengatur mode uji coba, dan membuat akun pertama sebagai <b>Admin</b> (Petugas UKS dengan hak kelola akun pengguna). Akun lain dibuat Admin melalui menu akun › Kelola akun pengguna di aplikasi.</span></div>
       <div class="form-grid">
         <div class="bidang"><label>Nama Petugas UKS</label><input name="nama" class="masukan" required></div>
         <div class="bidang"><label>Nama pengguna</label><input name="username" class="masukan" required autocomplete="off"></div>
@@ -312,6 +313,7 @@ body{padding:24px 16px}
         <div class="bidang"><label>Nama pengguna</label><input name="username" class="masukan" required autocomplete="off"></div>
         <div class="bidang"><label>Kata sandi awal</label><input name="sandi" class="masukan" type="password" required minlength="8" autocomplete="new-password"></div>
       </div>
+      <label class="cek"><input type="checkbox" name="kelola_akun" value="ya"> Beri hak kelola akun pengguna (Admin)</label>
       <div><button class="tombol">Buat akun</button></div><div class="hasil"></div>
     </form></div>
   </div>
@@ -319,9 +321,21 @@ body{padding:24px 16px}
   <div class="panel">
     <div class="panel-kepala"><h3>5. Setel ulang kata sandi pengguna</h3></div>
     <div class="panel-isi"><form data-aksi="admin.reset_sandi">
-      <div class="catatan-info">Membuat kata sandi sementara dan mengakhiri semua sesi pengguna tersebut. Sampaikan kata sandi sementara langsung kepada pemilik akun.</div>
+      <div class="catatan-info"><span>Membuat kata sandi sementara dan mengakhiri semua sesi pengguna tersebut. Sampaikan kata sandi sementara langsung kepada pemilik akun.</span></div>
       <div class="form-grid dua"><div class="bidang"><label>Nama pengguna</label><input name="username" class="masukan" required autocomplete="off"></div></div>
       <div><button class="tombol">Setel ulang</button></div><div class="hasil"></div>
+    </form></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-kepala"><h3>6. Hak kelola akun pengguna (Admin)</h3></div>
+    <div class="panel-isi"><form data-aksi="admin.hak_kelola">
+      <div class="catatan-info"><span>Memberi atau mencabut hak kelola akun pengguna pada akun Petugas UKS, misalnya bila belum ada Admin atau satu-satunya Admin terkunci. Akun yang diberi hak juga diaktifkan kembali. Dalam penggunaan biasa, hak ini diatur Admin melalui aplikasi.</span></div>
+      <div class="form-grid dua">
+        <div class="bidang"><label>Nama pengguna (Petugas UKS)</label><input name="username" class="masukan" required autocomplete="off"></div>
+        <div class="bidang"><label>Tindakan</label><select name="beri" class="pilihan"><option value="ya">Beri hak kelola akun</option><option value="tidak">Cabut hak kelola akun</option></select></div>
+      </div>
+      <div><button class="tombol">Simpan hak</button></div><div class="hasil"></div>
     </form></div>
   </div>
 </div>
@@ -341,6 +355,8 @@ body{padding:24px 16px}
       if (f.dataset.konfirmasi && !confirm(f.dataset.konfirmasi)) return;
       var payload = { kunci_admin: kunci };
       new FormData(f).forEach(function (v, k) { payload[k] = v; });
+      if (f.dataset.aksi === 'admin.hak_kelola') payload.beri = payload.beri === 'ya';
+      if (f.dataset.aksi === 'admin.buat_petugas') payload.kelola_akun = payload.kelola_akun === 'ya';
       tombol.disabled = true; tampil(hasil, 'Memproses…');
       fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: null, aksi: f.dataset.aksi, payload: payload }) })
         .then(function (r) { return r.json(); })
@@ -349,8 +365,9 @@ body{padding:24px 16px}
           var d = j.data, t;
           if (f.dataset.aksi === 'admin.status') t = 'Mode: ' + d.mode + '\nVersi data: ' + d.versi + '\nWaktu server (WIB): ' + d.waktu_server + '\n\nJumlah baris:\n' + Object.keys(d.jumlah).map(function (k) { return '  ' + k + ': ' + d.jumlah[k]; }).join('\n');
           else if (f.dataset.aksi === 'admin.isi_simulasi') t = 'Selesai. Mode peragaan; ' + d.anak + ' data anak fiktif.';
-          else if (f.dataset.aksi === 'admin.kosongkan') t = 'Selesai. Mode uji coba. Akun Petugas UKS: ' + d.username + '. Sekolah: ' + d.sekolah + ', materi: ' + d.materi + '.';
-          else if (f.dataset.aksi === 'admin.buat_petugas') t = 'Akun dibuat: ' + d.username + '.';
+          else if (f.dataset.aksi === 'admin.kosongkan') t = 'Selesai. Mode uji coba. Akun Admin (Petugas UKS dengan hak kelola akun): ' + d.username + '. Sekolah: ' + d.sekolah + ', materi: ' + d.materi + '.';
+          else if (f.dataset.aksi === 'admin.buat_petugas') t = 'Akun Petugas UKS dibuat: ' + d.username + (d.kelola_akun ? ' (Admin, dengan hak kelola akun).' : ' (tanpa hak kelola akun).');
+          else if (f.dataset.aksi === 'admin.hak_kelola') t = d.kelola_akun ? 'Hak kelola akun diberikan kepada ' + d.username + '. Akun ini sekarang Admin.' : 'Hak kelola akun dicabut dari ' + d.username + '.';
           else t = 'Kata sandi sementara untuk ' + d.username + ': ' + d.sandi + '\nSampaikan langsung kepada pemilik akun; tidak ditampilkan lagi.';
           tampil(hasil, t);
           f.querySelectorAll('input[type=password]').forEach(function (i) { i.value = ''; });
