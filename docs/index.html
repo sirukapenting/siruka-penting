@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIRUKA PENTING</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0b2a4a; --navy2:#0f355c; --teal:#0f9d84; --teal-tua:#0b7d6a; --teal-muda:#e6f6f2; --mint:#d8f1eb;
+  --garis:#cfe6df; --teks:#10233b; --redup:#5b6b7d; --latar:#f5f8f8; --putih:#fff;
+  --kuning:#fdf0c8; --kuning-t:#8a5a00; --biru:#e3edff; --biru-t:#2952a3; --hijau:#dff5e6; --hijau-t:#1d7a3e;
+  --merah:#fde3e1; --merah-t:#b42318; --abu:#eceff3; --abu-t:#4a5565; --ungu:#efe6ff; --ungu-t:#6b3fb5; --oranye:#ffe8d4; --oranye-t:#a24c00;
+  --r:12px; --bayang:0 1px 2px rgba(16,35,59,.06),0 2px 8px rgba(16,35,59,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Poppins,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;font-size:14px;color:var(--teks);background:var(--latar);line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--teal-tua)}
+h1,h2,h3,h4{margin:0;line-height:1.25}
+.svg{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.redup{color:var(--redup)} .kecil{font-size:12px} .tebal{font-weight:600} .miring{font-style:italic}
+.baris{display:flex;align-items:center;gap:10px;flex-wrap:wrap} .antara{justify-content:space-between} .ujung{margin-left:auto}
+.kolom{display:flex;flex-direction:column;gap:12px}
+
+/* ---------- Tata letak ---------- */
+.tata{display:flex;min-height:100vh}
+.samping{width:232px;flex:none;background:linear-gradient(180deg,var(--navy) 0%,#0a2440 100%);color:#fff;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow:hidden}
+.logo{display:flex;align-items:center;gap:10px;padding:18px 16px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+.logo b{font-size:17px;font-weight:800;letter-spacing:.3px;line-height:1.05}
+.nav{padding:12px 10px;display:flex;flex-direction:column;gap:3px;overflow:auto}
+.nav button{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:9px;background:transparent;color:#dbe7f3;cursor:pointer;text-align:left;font-weight:500}
+.nav button:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav button.aktif{background:var(--teal);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.nav .jml{margin-left:auto;background:#ff6b5a;color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;font-weight:700}
+.daun{margin-top:auto;opacity:.9;padding:0 0 6px}
+.utama{flex:1;min-width:0;display:flex;flex-direction:column}
+.atas{display:flex;align-items:center;gap:12px;padding:12px 24px;background:var(--mint);border-bottom:1px solid var(--garis);position:sticky;top:0;z-index:20}
+.atas h1{font-size:20px;font-weight:700;color:var(--navy)}
+.lencana-mode{border:1.5px solid var(--biru-t);color:var(--biru-t);background:#fff;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700;letter-spacing:.4px}
+.lencana-mode.uji{border-color:var(--oranye-t);color:var(--oranye-t)}
+.akun{position:relative;margin-left:auto;display:flex;align-items:center;gap:12px}
+.akun .pemisah{width:1px;height:22px;background:#9cc9be}
+.akun>button{display:flex;align-items:center;gap:8px;border:0;background:transparent;cursor:pointer;font-weight:600;padding:6px}
+.menu-akun{position:absolute;right:0;top:44px;background:#fff;border:1px solid var(--garis);border-radius:10px;box-shadow:0 8px 24px rgba(16,35,59,.15);min-width:220px;padding:6px;z-index:30}
+.menu-akun button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;padding:9px 10px;border-radius:7px;cursor:pointer;text-align:left}
+.menu-akun button:hover{background:var(--teal-muda)}
+.menu-akun .info{padding:8px 10px 10px;border-bottom:1px solid var(--garis);margin-bottom:4px}
+.burger{display:none;border:0;background:none;padding:6px;cursor:pointer}
+.konten{padding:22px 24px 40px;max-width:1280px;width:100%}
+.tirai{display:none}
+
+/* ---------- Komponen ---------- */
+.kepala{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.kepala h2{font-size:22px;font-weight:800;color:var(--navy)}
+.kepala p{margin:3px 0 0;color:var(--redup)}
+.tombol{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1.5px solid var(--teal);background:var(--teal);color:#fff;border-radius:9px;padding:8px 14px;font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none;line-height:1.2}
+.tombol:hover{background:var(--teal-tua);border-color:var(--teal-tua)}
+.tombol.garis{background:#fff;color:var(--teal-tua)}
+.tombol.garis:hover{background:var(--teal-muda)}
+.tombol.kecil{padding:5px 10px;font-size:12.5px;border-radius:7px}
+.tombol.bahaya{background:#fff;color:var(--merah-t);border-color:#f0b4ae}
+.tombol.polos{background:transparent;border-color:transparent;color:var(--teal-tua);padding-left:6px;padding-right:6px}
+.tombol:disabled{opacity:.55;cursor:not-allowed}
+.tombol.lebar{width:100%}
+.panel{background:#fff;border:1px solid var(--garis);border-radius:var(--r);box-shadow:var(--bayang)}
+.panel-kepala{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--garis);background:linear-gradient(180deg,#f2fbf8,#fff)}
+.panel-kepala h3{font-size:16px;font-weight:700;color:var(--navy);display:flex;align-items:center;gap:8px}
+.panel-isi{padding:14px 16px}
+.panel+.panel,.panel+.grid,.grid+.panel,.grid+.grid{margin-top:16px}
+.grid>.panel+.panel,.grid>.panel{margin-top:0}
+.grid{display:grid;gap:16px}
+.grid>*{min-width:0}
+.g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+.g-dasbor{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.kartu-angka{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:var(--r);border:1px solid var(--garis);background:#fff;box-shadow:var(--bayang)}
+.kartu-angka .ikon{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:22px;flex:none}
+.kartu-angka .label{font-weight:600;font-size:13px}
+.kartu-angka .nilai{font-size:26px;font-weight:800;line-height:1.1;color:var(--navy)}
+.kartu-angka .nilai.sedang{font-size:19px}
+.w-hijau{background:var(--teal-muda);color:var(--teal-tua)} .w-merah{background:var(--merah);color:var(--merah-t)} .w-kuning{background:var(--kuning);color:var(--kuning-t)} .w-biru{background:var(--biru);color:var(--biru-t)} .w-ungu{background:var(--ungu);color:var(--ungu-t)}
+.ka-merah{background:linear-gradient(90deg,#fff4f3,#fff)} .ka-kuning{background:linear-gradient(90deg,#fff9e8,#fff)} .ka-hijau{background:linear-gradient(90deg,#effaf6,#fff)}
+
+table.tabel{width:100%;border-collapse:collapse}
+.tabel th{text-align:left;font-weight:700;font-size:12.5px;padding:9px 12px;background:#e9f6f2;color:var(--navy);white-space:nowrap}
+.tabel td{padding:9px 12px;border-top:1px solid #e7f0ed;vertical-align:middle}
+.tabel tr.pilih td{background:#f0faf7}
+.tabel tr.total td{font-weight:800;background:#e9f6f2;color:var(--navy)}
+.tabel .angka{text-align:right;font-variant-numeric:tabular-nums}
+.tabel-bungkus{overflow-x:auto}
+.kosong{padding:26px 16px;text-align:center;color:var(--redup)}
+
+.lencana{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.l-kuning{background:var(--kuning);color:var(--kuning-t)} .l-biru{background:var(--biru);color:var(--biru-t)} .l-hijau{background:var(--hijau);color:var(--hijau-t)}
+.l-merah{background:var(--merah);color:var(--merah-t)} .l-abu{background:var(--abu);color:var(--abu-t)} .l-ungu{background:var(--ungu);color:var(--ungu-t)} .l-oranye{background:var(--oranye);color:var(--oranye-t)}
+.chip{display:inline-flex;align-items:center;gap:5px;background:#eef5f3;color:#335;border-radius:6px;padding:2px 8px;font-size:11.5px;font-weight:500}
+
+.saring{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.masukan,.pilihan,textarea.masukan{border:1.5px solid #c9ddd7;border-radius:9px;padding:8px 11px;background:#fff;min-width:0;outline:none;transition:border-color .15s}
+.masukan:focus,.pilihan:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,157,132,.15)}
+.masukan[readonly]{background:#f3f7f6;color:#33475b}
+.cari{position:relative;flex:1;min-width:200px}
+.cari .masukan{width:100%;padding-left:34px}
+.cari .svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--redup)}
+textarea.masukan{width:100%;min-height:78px;resize:vertical}
+.bidang{display:flex;flex-direction:column;gap:5px}
+.bidang label,.bidang .lbl{font-weight:600;font-size:13px}
+.bidang .masukan,.bidang .pilihan{width:100%}
+.bidang small{color:var(--redup)}
+.form-grid{display:grid;gap:12px;grid-template-columns:repeat(3,1fr)}
+.form-grid.dua{grid-template-columns:1fr 1fr}
+.form-grid .penuh{grid-column:1/-1}
+.radio-baris{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:6px 16px;padding:7px 0;border-bottom:1px dashed #e1ece9}
+.radio-baris label{display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:500}
+.cek{display:flex;align-items:flex-start;gap:8px;cursor:pointer}
+.cek input{margin-top:3px;accent-color:var(--teal)}
+input[type=radio]{accent-color:var(--teal);width:16px;height:16px}
+.catatan-info{display:flex;gap:8px;align-items:flex-start;background:#f2f8ff;border:1px solid #d6e6fb;color:#284a7a;border-radius:9px;padding:8px 11px;font-size:12.5px}
+.catatan-info.hijau{background:#effaf6;border-color:#c7ebdf;color:#145c4e}
+.catatan-info.kuning{background:#fffaeb;border-color:#f6e1a6;color:#7a5200}
+.catatan-kaki{font-size:12px;color:var(--redup);font-style:italic;text-align:center;margin-top:14px}
+
+.halaman-nav{display:flex;align-items:center;gap:6px;padding:10px 14px;border-top:1px solid #e7f0ed;flex-wrap:wrap}
+.halaman-nav button{min-width:30px;height:30px;border:1px solid #c9ddd7;background:#fff;border-radius:7px;cursor:pointer;font-weight:600}
+.halaman-nav button.aktif{background:var(--teal);border-color:var(--teal);color:#fff}
+.halaman-nav button:disabled{opacity:.4;cursor:default}
+
+.tab{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tab button{flex:1;min-width:140px;border:1.5px solid #c9ddd7;background:#fff;border-radius:9px;padding:7px 12px;cursor:pointer;font-weight:600;color:#33475b}
+.tab button.aktif{background:var(--teal);border-color:var(--teal);color:#fff}
+
+.daftar-agenda{display:flex;flex-direction:column}
+.daftar-agenda .item{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #edf3f1}
+.daftar-agenda .item:last-child{border-bottom:0}
+.titik{width:9px;height:9px;border-radius:99px;background:var(--teal);margin-top:6px;flex:none}
+.titik.merah{background:#e5484d} .titik.kuning{background:#e0a100} .titik.biru{background:#3b6fd8}
+
+.langkah{display:flex;align-items:flex-start;gap:0;margin:6px 0 4px}
+.langkah .l{flex:1;text-align:center;position:relative;font-size:12px;font-weight:600;color:var(--redup)}
+.langkah .l .b{width:26px;height:26px;border-radius:99px;border:2px solid #b9cfc9;background:#fff;margin:0 auto 6px;display:grid;place-items:center;position:relative;z-index:1}
+.langkah .l::before{content:"";position:absolute;top:13px;left:-50%;width:100%;height:2px;background:#b9cfc9}
+.langkah .l:first-child::before{display:none}
+.langkah .l.selesai .b{background:var(--teal);border-color:var(--teal);color:#fff}
+.langkah .l.selesai::before,.langkah .l.aktif::before{background:var(--teal)}
+.langkah .l.aktif .b{border-color:var(--teal);box-shadow:0 0 0 4px rgba(15,157,132,.18)}
+.langkah .l.aktif,.langkah .l.selesai{color:var(--navy)}
+
+.kartu-kom{border:1px solid var(--garis);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;background:#fff}
+.avatar{width:38px;height:38px;border-radius:99px;display:grid;place-items:center;flex:none;font-size:18px}
+
+/* ---------- Komunikasi ---------- */
+.kom{display:grid;grid-template-columns:330px minmax(0,1fr);min-height:560px;height:calc(100vh - 210px)}
+.kom-daftar{border-right:1px solid var(--garis);display:flex;flex-direction:column;min-height:0}
+.kom-daftar .atasan{padding:12px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--garis)}
+.kom-item{display:flex;gap:10px;padding:11px 12px;border-bottom:1px solid #edf3f1;cursor:pointer;background:#fff;border-left:3px solid transparent}
+.kom-item:hover{background:#f6fbfa}
+.kom-item.aktif{background:#ecf8f4;border-left-color:var(--teal)}
+.kom-item .t{flex:1;min-width:0}
+.kom-item .ringkas{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--redup);font-size:12.5px}
+.kom-item .bdg{background:var(--teal);color:#fff;border-radius:99px;font-size:11px;font-weight:700;padding:1px 7px}
+.gulir{overflow:auto;min-height:0;flex:1}
+.kom-ruang{display:flex;flex-direction:column;min-height:0}
+.kom-ruang .atasan{display:flex;gap:10px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--garis)}
+.konteks{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#f2fbf8;border-bottom:1px solid var(--garis);font-weight:600;font-size:13px}
+.pesan-daftar{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#fbfdfc}
+.pemisah-tgl{align-self:center;font-size:11.5px;color:var(--redup);background:#eef3f2;border-radius:99px;padding:2px 10px;margin:4px 0}
+.gelembung{max-width:74%;border-radius:12px;padding:8px 12px;background:#eef2f5;align-self:flex-start;white-space:pre-wrap;word-wrap:break-word}
+.gelembung.saya{align-self:flex-end;background:#d6f1ea}
+.gelembung .pengirim{font-weight:700;font-size:12px;color:var(--navy);display:flex;gap:10px;justify-content:space-between}
+.gelembung .pengirim span{font-weight:500;color:var(--redup)}
+.lampiran-materi{margin-top:6px;background:#fff;border:1px solid var(--garis);border-radius:9px;padding:8px 10px;display:flex;gap:8px;align-items:center;white-space:normal}
+.penulis{border-top:1px solid var(--garis);padding:10px 14px;display:flex;flex-direction:column;gap:8px;background:#fff}
+.penulis .baris textarea{flex:1;min-height:42px;max-height:140px}
+.kembali-chat{display:none}
+
+/* ---------- Edukasi ---------- */
+.unggulan{display:grid;grid-template-columns:1fr 1.2fr;align-items:center;gap:16px;background:linear-gradient(90deg,#e4f6f1,#f5fbff);border-radius:var(--r);border:1px solid var(--garis);overflow:hidden}
+.unggulan .gbr{height:190px;display:grid;place-items:center;background:linear-gradient(135deg,#bfe9de,#e3f4ff)}
+.unggulan .isi{padding:16px 20px}
+.unggulan h3{font-size:22px;color:var(--navy);margin:8px 0 4px}
+.materi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.materi{display:flex;flex-direction:column;border:1px solid var(--garis);border-radius:var(--r);overflow:hidden;background:#fff;box-shadow:var(--bayang)}
+.materi .gbr{height:118px;display:grid;place-items:center;position:relative}
+.materi .gbr.gigi{background:linear-gradient(135deg,#d7f0ff,#e9fbf5)} .materi .gbr.gizi{background:linear-gradient(135deg,#e5f7d8,#fff6df)} .materi .gbr.rujukan{background:linear-gradient(135deg,#e4ecff,#e7f8f3)}
+.materi .isi{padding:10px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.materi h4{font-size:14.5px;color:var(--navy)}
+.materi .tandai{position:absolute;top:8px;right:8px;border:0;background:#fff;border-radius:99px;width:30px;height:30px;display:grid;place-items:center;cursor:pointer;box-shadow:var(--bayang);color:var(--teal-tua)}
+.isi-materi{white-space:pre-wrap;line-height:1.65;background:#fbfdfc;border:1px solid #e3efeb;border-radius:10px;padding:12px 14px}
+
+/* ---------- Modal, toast ---------- */
+.modal-latar{position:fixed;inset:0;background:rgba(9,25,44,.45);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:100;overflow:auto;animation:muncul .15s}
+.modal{background:#fff;border-radius:14px;width:100%;max-width:560px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal.lebar{max-width:820px}
+.modal-kepala{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--garis)}
+.modal-kepala h3{font-size:17px;color:var(--navy)}
+.modal-kepala .tutup{margin-left:auto;border:0;background:none;cursor:pointer;padding:4px;color:var(--redup)}
+.modal-isi{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.modal-kaki{display:flex;gap:10px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--garis);background:#fafcfc;border-radius:0 0 14px 14px;flex-wrap:wrap}
+.galat-form{background:var(--merah);color:var(--merah-t);border-radius:8px;padding:8px 11px;font-weight:500}
+#toast-akar{position:fixed;bottom:18px;right:18px;display:flex;flex-direction:column;gap:8px;z-index:200}
+.toast{background:var(--navy);color:#fff;border-radius:10px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:380px;display:flex;gap:10px;align-items:flex-start;animation:muncul .2s}
+.toast.galat{background:#8f1d14} .toast.sukses{background:#0b6b5b}
+@keyframes muncul{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.memuat{padding:40px;text-align:center;color:var(--redup)}
+.pemutar{width:26px;height:26px;border:3px solid #cfe6df;border-top-color:var(--teal);border-radius:99px;animation:putar 1s linear infinite;margin:0 auto 10px}
+@keyframes putar{to{transform:rotate(360deg)}}
+.rincian{display:grid;grid-template-columns:150px 1fr;gap:7px 12px}
+.rincian dt{color:var(--redup)} .rincian dd{margin:0;font-weight:500}
+
+/* ---------- Login ---------- */
+.login{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr;background:#eef7f5}
+.login-kiri{background:linear-gradient(160deg,#0b2a4a 0%,#0c3a63 70%,#0e4a6e 100%);color:#fff;padding:32px 40px;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden}
+.login-kiri h1{font-size:38px;font-weight:800;line-height:1.12;max-width:520px}
+.login-kiri p{font-size:17px;font-weight:600;color:#d8ecff;margin:0;max-width:460px}
+.login-kanan{display:grid;place-items:center;padding:32px}
+.kartu-login{width:100%;max-width:430px;background:#fff;border:1px solid var(--garis);border-radius:18px;padding:28px;box-shadow:0 10px 30px rgba(16,35,59,.08)}
+.kartu-login h2{font-size:30px;font-weight:800;color:var(--navy)}
+.sandi{position:relative}
+.sandi button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;padding:6px;color:var(--redup)}
+.akun-demo{margin-top:16px;border:1px dashed #9fd3c5;border-radius:12px;padding:12px;background:#f4fbf9}
+.akun-demo .baris button{flex:1}
+
+/* ---------- Cetak ---------- */
+@media print{.samping,.atas,.tombol,.saring{display:none!important}.konten{padding:0}}
+
+/* ---------- Layar kecil ---------- */
+@media (max-width:1100px){.g4{grid-template-columns:1fr 1fr}.g-dasbor{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){
+  .samping{position:fixed;left:-250px;z-index:60;transition:left .2s;width:240px}
+  .tata.menu-buka .samping{left:0}
+  .tata.menu-buka .tirai{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50}
+  .burger{display:inline-flex}
+  .atas{padding:10px 14px}
+  .atas h1{font-size:17px}
+  .konten{padding:16px 14px 32px}
+  .g2,.g3{grid-template-columns:1fr}
+  .login{grid-template-columns:1fr}
+  .login-kiri{padding:22px}
+  .login-kiri h1{font-size:26px}
+  .login-kiri .ilustrasi{display:none}
+  .kom{grid-template-columns:minmax(0,1fr);height:calc(100vh - 170px)}
+  .kom .kom-ruang{display:none}
+  .kom.buka-chat .kom-daftar{display:none}
+  .kom.buka-chat .kom-ruang{display:flex}
+  .kembali-chat{display:inline-flex}
+  .unggulan{grid-template-columns:1fr}
+  .unggulan .gbr{height:130px}
+  .akun .nama-akun{display:none}
+}
+@media (max-width:560px){.g4{grid-template-columns:1fr}.form-grid,.form-grid.dua{grid-template-columns:1fr}.rincian{grid-template-columns:1fr}.lencana-mode{font-size:9px;padding:1px 5px;letter-spacing:0}.gelembung{max-width:88%}}
+</style>
+
+</head>
+<body>
+<div id="app"></div>
+<script src="config.js"></script>
+<script>
+/**
+ * SIRUKA PENTING — Antropometri.js (DIBUAT OTOMATIS oleh alat/buat-tabel-who.py; jangan diubah manual)
+ *
+ * Perhitungan z-score TB/U dan IMT/U anak 5-19 tahun (61-228 bulan) dengan metode LMS
+ * WHO Reference 2007. Sumber tabel L, M, S: "Expanded tables for constructing national health
+ * cards", WHO, https://www.who.int/tools/growth-reference-data-for-5to19-years (hfa/bmi, boys/girls).
+ * Rumus: WHO, "Computation of centiles and z-scores for height-for-age, weight-for-age and
+ * BMI-for-age" (alat/data/who2007/computation.pdf): TB/U z = (y/M - 1)/S (L = 1); IMT/U memakai
+ * LMS terbatas, di luar +/-3 SD jarak SD tetap sebesar selisih 2 SD dan 3 SD.
+ *
+ * Umur dihitung dalam bulan penuh (Permenkes No. 2 Tahun 2020 tentang Standar Antropometri
+ * Anak, Lampiran BAB II). Kategori IMT/U usia 5-18 tahun: Permenkes 2/2020 Pasal 4 ayat (6)
+ * dan Lampiran BAB II huruf B. Permenkes 2/2020 tidak menetapkan kategori TB/U untuk usia
+ * 5-18 tahun; prototipe memakai ambang TB/U usia 0-60 bulan dari tabel yang sama.
+ */
+var Antropometri = (function () {
+  'use strict';
+  var BULAN_AWAL = 61, BULAN_AKHIR = 228;
+  // [L, M, S] per bulan, indeks 0 = 61 bulan
+  var LMS = {"tbuL":[[1.0,110.2647,0.04164],[1.0,110.8006,0.04172],[1.0,111.3338,0.0418],[1.0,111.8636,0.04187],[1.0,112.3895,0.04195],[1.0,112.911,0.04203],[1.0,113.428,0.04211],[1.0,113.941,0.04218],[1.0,114.45,0.04226],[1.0,114.9547,0.04234],[1.0,115.4549,0.04241],[1.0,115.9509,0.04249],[1.0,116.4432,0.04257],[1.0,116.9325,0.04264],[1.0,117.4196,0.04272],[1.0,117.9046,0.0428],[1.0,118.388,0.04287],[1.0,118.87,0.04295],[1.0,119.3508,0.04303],[1.0,119.8303,0.04311],[1.0,120.3085,0.04318],[1.0,120.7853,0.04326],[1.0,121.2604,0.04334],[1.0,121.7338,0.04342],[1.0,122.2053,0.0435],[1.0,122.675,0.04358],[1.0,123.1429,0.04366],[1.0,123.6092,0.04374],[1.0,124.0736,0.04382],[1.0,124.5361,0.0439],[1.0,124.9964,0.04398],[1.0,125.4545,0.04406],[1.0,125.9104,0.04414],[1.0,126.364,0.04422],[1.0,126.8156,0.0443],[1.0,127.2651,0.04438],[1.0,127.7129,0.04446],[1.0,128.159,0.04454],[1.0,128.6034,0.04462],[1.0,129.0466,0.0447],[1.0,129.4887,0.04478],[1.0,129.93,0.04487],[1.0,130.3705,0.04495],[1.0,130.8103,0.04503],[1.0,131.2495,0.04511],[1.0,131.6884,0.04519],[1.0,132.1269,0.04527],[1.0,132.5652,0.04535],[1.0,133.0031,0.04543],[1.0,133.4404,0.04551],[1.0,133.877,0.04559],[1.0,134.313,0.04566],[1.0,134.7483,0.04574],[1.0,135.1829,0.04582],[1.0,135.6168,0.04589],[1.0,136.0501,0.04597],[1.0,136.4829,0.04604],[1.0,136.9153,0.04612],[1.0,137.3474,0.04619],[1.0,137.7795,0.04626],[1.0,138.2119,0.04633],[1.0,138.6452,0.0464],[1.0,139.0797,0.04647],[1.0,139.5158,0.04654],[1.0,139.954,0.04661],[1.0,140.3948,0.04667],[1.0,140.8387,0.04674],[1.0,141.2859,0.0468],[1.0,141.7368,0.04686],[1.0,142.1916,0.04692],[1.0,142.6501,0.04698],[1.0,143.1126,0.04703],[1.0,143.5795,0.04709],[1.0,144.0511,0.04714],[1.0,144.5276,0.04719],[1.0,145.0093,0.04723],[1.0,145.4964,0.04728],[1.0,145.9891,0.04732],[1.0,146.4878,0.04736],[1.0,146.9927,0.0474],[1.0,147.5041,0.04744],[1.0,148.0224,0.04747],[1.0,148.5478,0.0475],[1.0,149.0807,0.04753],[1.0,149.6212,0.04755],[1.0,150.1694,0.04758],[1.0,150.7256,0.04759],[1.0,151.2899,0.04761],[1.0,151.8623,0.04762],[1.0,152.4425,0.04763],[1.0,153.0298,0.04763],[1.0,153.6234,0.04764],[1.0,154.2223,0.04763],[1.0,154.8258,0.04763],[1.0,155.4329,0.04762],[1.0,156.0426,0.0476],[1.0,156.6539,0.04758],[1.0,157.266,0.04756],[1.0,157.8775,0.04754],[1.0,158.4871,0.04751],[1.0,159.0937,0.04747],[1.0,159.6962,0.04744],[1.0,160.2939,0.0474],[1.0,160.8861,0.04735],[1.0,161.472,0.0473],[1.0,162.0505,0.04725],[1.0,162.6207,0.0472],[1.0,163.1816,0.04714],[1.0,163.7321,0.04707],[1.0,164.2717,0.04701],[1.0,164.7994,0.04694],[1.0,165.3145,0.04687],[1.0,165.8165,0.04679],[1.0,166.305,0.04671],[1.0,166.7799,0.04663],[1.0,167.2415,0.04655],[1.0,167.6899,0.04646],[1.0,168.1255,0.04637],[1.0,168.5482,0.04628],[1.0,168.958,0.04619],[1.0,169.3549,0.04609],[1.0,169.7389,0.04599],[1.0,170.1099,0.04589],[1.0,170.468,0.04579],[1.0,170.8136,0.04569],[1.0,171.1468,0.04559],[1.0,171.468,0.04548],[1.0,171.7773,0.04538],[1.0,172.0748,0.04527],[1.0,172.3606,0.04516],[1.0,172.6345,0.04506],[1.0,172.8967,0.04495],[1.0,173.147,0.04484],[1.0,173.3856,0.04473],[1.0,173.6126,0.04462],[1.0,173.828,0.04451],[1.0,174.0321,0.0444],[1.0,174.2251,0.04429],[1.0,174.4071,0.04418],[1.0,174.5784,0.04407],[1.0,174.7392,0.04396],[1.0,174.8896,0.04385],[1.0,175.0301,0.04375],[1.0,175.1609,0.04364],[1.0,175.2824,0.04353],[1.0,175.3951,0.04343],[1.0,175.4995,0.04332],[1.0,175.5959,0.04322],[1.0,175.685,0.04311],[1.0,175.7672,0.04301],[1.0,175.8432,0.04291],[1.0,175.9133,0.04281],[1.0,175.9781,0.04271],[1.0,176.038,0.04261],[1.0,176.0935,0.04251],[1.0,176.1449,0.04241],[1.0,176.1925,0.04232],[1.0,176.2368,0.04222],[1.0,176.2779,0.04213],[1.0,176.3162,0.04204],[1.0,176.3518,0.04195],[1.0,176.3851,0.04185],[1.0,176.4162,0.04177],[1.0,176.4453,0.04168],[1.0,176.4724,0.04159],[1.0,176.4976,0.0415],[1.0,176.5211,0.04142],[1.0,176.5432,0.04134]],"tbuP":[[1.0,109.6016,0.04355],[1.0,110.1258,0.04364],[1.0,110.6451,0.04373],[1.0,111.1596,0.04382],[1.0,111.6696,0.0439],[1.0,112.1753,0.04399],[1.0,112.6767,0.04407],[1.0,113.174,0.04415],[1.0,113.6672,0.04423],[1.0,114.1565,0.04431],[1.0,114.6421,0.04439],[1.0,115.1244,0.04447],[1.0,115.6039,0.04454],[1.0,116.0812,0.04461],[1.0,116.5568,0.04469],[1.0,117.0311,0.04475],[1.0,117.5044,0.04482],[1.0,117.9769,0.04489],[1.0,118.4489,0.04495],[1.0,118.9208,0.04502],[1.0,119.3926,0.04508],[1.0,119.8648,0.04514],[1.0,120.3374,0.0452],[1.0,120.8105,0.04525],[1.0,121.2843,0.04531],[1.0,121.7587,0.04536],[1.0,122.2338,0.04542],[1.0,122.7098,0.04547],[1.0,123.1868,0.04551],[1.0,123.6646,0.04556],[1.0,124.1435,0.04561],[1.0,124.6234,0.04565],[1.0,125.1045,0.04569],[1.0,125.5869,0.04573],[1.0,126.0706,0.04577],[1.0,126.5558,0.04581],[1.0,127.0424,0.04585],[1.0,127.5304,0.04588],[1.0,128.0199,0.04591],[1.0,128.5109,0.04594],[1.0,129.0035,0.04597],[1.0,129.4975,0.046],[1.0,129.9932,0.04602],[1.0,130.4904,0.04604],[1.0,130.9891,0.04607],[1.0,131.4895,0.04608],[1.0,131.9912,0.0461],[1.0,132.4944,0.04612],[1.0,132.9989,0.04613],[1.0,133.5046,0.04614],[1.0,134.0118,0.04615],[1.0,134.5202,0.04616],[1.0,135.0299,0.04616],[1.0,135.541,0.04617],[1.0,136.0533,0.04617],[1.0,136.567,0.04616],[1.0,137.0821,0.04616],[1.0,137.5987,0.04616],[1.0,138.1167,0.04615],[1.0,138.6363,0.04614],[1.0,139.1575,0.04612],[1.0,139.6803,0.04611],[1.0,140.2049,0.04609],[1.0,140.7313,0.04607],[1.0,141.2594,0.04605],[1.0,141.7892,0.04603],[1.0,142.3206,0.046],[1.0,142.8534,0.04597],[1.0,143.3874,0.04594],[1.0,143.9222,0.04591],[1.0,144.4575,0.04588],[1.0,144.9929,0.04584],[1.0,145.528,0.0458],[1.0,146.0622,0.04576],[1.0,146.5951,0.04571],[1.0,147.1262,0.04567],[1.0,147.6548,0.04562],[1.0,148.1804,0.04557],[1.0,148.7023,0.04552],[1.0,149.2197,0.04546],[1.0,149.7322,0.04541],[1.0,150.239,0.04535],[1.0,150.7394,0.04529],[1.0,151.2327,0.04523],[1.0,151.7182,0.04516],[1.0,152.1951,0.0451],[1.0,152.6628,0.04503],[1.0,153.1206,0.04497],[1.0,153.5678,0.0449],[1.0,154.0041,0.04483],[1.0,154.429,0.04476],[1.0,154.8423,0.04468],[1.0,155.2437,0.04461],[1.0,155.633,0.04454],[1.0,156.0101,0.04446],[1.0,156.3748,0.04439],[1.0,156.7269,0.04431],[1.0,157.0666,0.04423],[1.0,157.3936,0.04415],[1.0,157.7082,0.04408],[1.0,158.0102,0.044],[1.0,158.2997,0.04392],[1.0,158.5771,0.04384],[1.0,158.8425,0.04376],[1.0,159.0961,0.04369],[1.0,159.3382,0.04361],[1.0,159.5691,0.04353],[1.0,159.789,0.04345],[1.0,159.9983,0.04337],[1.0,160.1971,0.0433],[1.0,160.3857,0.04322],[1.0,160.5643,0.04314],[1.0,160.7332,0.04307],[1.0,160.8927,0.04299],[1.0,161.043,0.04292],[1.0,161.1845,0.04284],[1.0,161.3176,0.04277],[1.0,161.4425,0.0427],[1.0,161.5596,0.04263],[1.0,161.6692,0.04255],[1.0,161.7717,0.04248],[1.0,161.8673,0.04241],[1.0,161.9564,0.04235],[1.0,162.0393,0.04228],[1.0,162.1164,0.04221],[1.0,162.188,0.04214],[1.0,162.2542,0.04208],[1.0,162.3154,0.04201],[1.0,162.3719,0.04195],[1.0,162.4239,0.04189],[1.0,162.4717,0.04182],[1.0,162.5156,0.04176],[1.0,162.556,0.0417],[1.0,162.5933,0.04164],[1.0,162.6276,0.04158],[1.0,162.6594,0.04152],[1.0,162.689,0.04147],[1.0,162.7165,0.04141],[1.0,162.7425,0.04136],[1.0,162.767,0.0413],[1.0,162.7904,0.04125],[1.0,162.8126,0.04119],[1.0,162.834,0.04114],[1.0,162.8545,0.04109],[1.0,162.8743,0.04104],[1.0,162.8935,0.04099],[1.0,162.912,0.04094],[1.0,162.93,0.04089],[1.0,162.9476,0.04084],[1.0,162.9649,0.0408],[1.0,162.9817,0.04075],[1.0,162.9983,0.04071],[1.0,163.0144,0.04066],[1.0,163.03,0.04062],[1.0,163.0451,0.04058],[1.0,163.0595,0.04053],[1.0,163.0733,0.04049],[1.0,163.0862,0.04045],[1.0,163.0982,0.04041],[1.0,163.1092,0.04037],[1.0,163.1192,0.04034],[1.0,163.1279,0.0403],[1.0,163.1355,0.04026],[1.0,163.1418,0.04023],[1.0,163.1469,0.04019],[1.0,163.1508,0.04016],[1.0,163.1534,0.04012],[1.0,163.1548,0.04009]],"imtuL":[[-0.7387,15.2641,0.0839],[-0.7621,15.2616,0.08414],[-0.7856,15.2604,0.08439],[-0.8089,15.2605,0.08464],[-0.8322,15.2619,0.0849],[-0.8554,15.2645,0.08516],[-0.8785,15.2684,0.08543],[-0.9015,15.2737,0.0857],[-0.9243,15.2801,0.08597],[-0.9471,15.2877,0.08625],[-0.9697,15.2965,0.08653],[-0.9921,15.3062,0.08682],[-1.0144,15.3169,0.08711],[-1.0365,15.3285,0.08741],[-1.0584,15.3408,0.08771],[-1.0801,15.354,0.08802],[-1.1017,15.3679,0.08833],[-1.123,15.3825,0.08865],[-1.1441,15.3978,0.08898],[-1.1649,15.4137,0.08931],[-1.1856,15.4302,0.08964],[-1.206,15.4473,0.08998],[-1.2261,15.465,0.09033],[-1.246,15.4832,0.09068],[-1.2656,15.5019,0.09103],[-1.2849,15.521,0.09139],[-1.304,15.5407,0.09176],[-1.3228,15.5608,0.09213],[-1.3414,15.5814,0.09251],[-1.3596,15.6023,0.09289],[-1.3776,15.6237,0.09327],[-1.3953,15.6455,0.09366],[-1.4126,15.6677,0.09406],[-1.4297,15.6903,0.09445],[-1.4464,15.7133,0.09486],[-1.4629,15.7368,0.09526],[-1.479,15.7606,0.09567],[-1.4947,15.7848,0.09609],[-1.5101,15.8094,0.09651],[-1.5252,15.8344,0.09693],[-1.5399,15.8597,0.09735],[-1.5542,15.8855,0.09778],[-1.5681,15.9116,0.09821],[-1.5817,15.9381,0.09864],[-1.5948,15.9651,0.09907],[-1.6076,15.9925,0.09951],[-1.6199,16.0205,0.09994],[-1.6318,16.049,0.10038],[-1.6433,16.0781,0.10082],[-1.6544,16.1078,0.10126],[-1.6651,16.1381,0.1017],[-1.6753,16.1692,0.10214],[-1.6851,16.2009,0.10259],[-1.6944,16.2333,0.10303],[-1.7032,16.2665,0.10347],[-1.7116,16.3004,0.10391],[-1.7196,16.3351,0.10435],[-1.7271,16.3704,0.10478],[-1.7341,16.4065,0.10522],[-1.7407,16.4433,0.10566],[-1.7468,16.4807,0.10609],[-1.7525,16.5189,0.10652],[-1.7578,16.5578,0.10695],[-1.7626,16.5974,0.10738],[-1.767,16.6376,0.1078],[-1.771,16.6786,0.10823],[-1.7745,16.7203,0.10865],[-1.7777,16.7628,0.10906],[-1.7804,16.8059,0.10948],[-1.7828,16.8497,0.10989],[-1.7847,16.8941,0.1103],[-1.7862,16.9392,0.1107],[-1.7873,16.985,0.1111],[-1.7881,17.0314,0.1115],[-1.7884,17.0784,0.11189],[-1.7884,17.1262,0.11228],[-1.788,17.1746,0.11266],[-1.7873,17.2236,0.11304],[-1.7861,17.2734,0.11342],[-1.7846,17.324,0.11379],[-1.7828,17.3752,0.11415],[-1.7806,17.4272,0.11451],[-1.778,17.4799,0.11487],[-1.7751,17.5334,0.11522],[-1.7719,17.5877,0.11556],[-1.7684,17.6427,0.1159],[-1.7645,17.6985,0.11623],[-1.7604,17.7551,0.11656],[-1.7559,17.8124,0.11688],[-1.7511,17.8704,0.1172],[-1.7461,17.9292,0.11751],[-1.7408,17.9887,0.11781],[-1.7352,18.0488,0.11811],[-1.7293,18.1096,0.11841],[-1.7232,18.171,0.11869],[-1.7168,18.233,0.11898],[-1.7102,18.2955,0.11925],[-1.7033,18.3586,0.11952],[-1.6962,18.4221,0.11979],[-1.6888,18.486,0.12005],[-1.6811,18.5502,0.1203],[-1.6732,18.6148,0.12055],[-1.6651,18.6795,0.12079],[-1.6568,18.7445,0.12102],[-1.6482,18.8095,0.12125],[-1.6394,18.8746,0.12148],[-1.6304,18.9398,0.1217],[-1.6211,19.005,0.12191],[-1.6116,19.0701,0.12212],[-1.602,19.1351,0.12233],[-1.5921,19.2,0.12253],[-1.5821,19.2648,0.12272],[-1.5719,19.3294,0.12291],[-1.5615,19.3937,0.1231],[-1.551,19.4578,0.12328],[-1.5403,19.5217,0.12346],[-1.5294,19.5853,0.12363],[-1.5185,19.6486,0.1238],[-1.5074,19.7117,0.12396],[-1.4961,19.7744,0.12412],[-1.4848,19.8367,0.12428],[-1.4733,19.8987,0.12443],[-1.4617,19.9603,0.12458],[-1.45,20.0215,0.12473],[-1.4382,20.0823,0.12487],[-1.4263,20.1427,0.12501],[-1.4143,20.2026,0.12514],[-1.4022,20.2621,0.12528],[-1.39,20.3211,0.12541],[-1.3777,20.3796,0.12554],[-1.3653,20.4376,0.12567],[-1.3529,20.4951,0.12579],[-1.3403,20.5521,0.12591],[-1.3277,20.6085,0.12603],[-1.3149,20.6644,0.12615],[-1.3021,20.7197,0.12627],[-1.2892,20.7745,0.12638],[-1.2762,20.8287,0.1265],[-1.2631,20.8824,0.12661],[-1.2499,20.9355,0.12672],[-1.2366,20.9881,0.12683],[-1.2233,21.04,0.12694],[-1.2098,21.0914,0.12704],[-1.1962,21.1423,0.12715],[-1.1826,21.1925,0.12726],[-1.1688,21.2423,0.12736],[-1.155,21.2914,0.12746],[-1.141,21.34,0.12756],[-1.127,21.388,0.12767],[-1.1129,21.4354,0.12777],[-1.0986,21.4822,0.12787],[-1.0843,21.5285,0.12797],[-1.0699,21.5742,0.12807],[-1.0553,21.6193,0.12816],[-1.0407,21.6638,0.12826],[-1.026,21.7077,0.12836],[-1.0112,21.751,0.12845],[-0.9962,21.7937,0.12855],[-0.9812,21.8358,0.12864],[-0.9661,21.8773,0.12874],[-0.9509,21.9182,0.12883],[-0.9356,21.9585,0.12893],[-0.9202,21.9982,0.12902],[-0.9048,22.0374,0.12911],[-0.8892,22.076,0.1292],[-0.8735,22.114,0.1293],[-0.8578,22.1514,0.12939],[-0.8419,22.1883,0.12948]],"imtuP":[[-0.8886,15.2441,0.09692],[-0.9068,15.2434,0.09738],[-0.9248,15.2433,0.09783],[-0.9427,15.2438,0.09829],[-0.9605,15.2448,0.09875],[-0.978,15.2464,0.0992],[-0.9954,15.2487,0.09966],[-1.0126,15.2516,0.10012],[-1.0296,15.2551,0.10058],[-1.0464,15.2592,0.10104],[-1.063,15.2641,0.10149],[-1.0794,15.2697,0.10195],[-1.0956,15.276,0.10241],[-1.1115,15.2831,0.10287],[-1.1272,15.2911,0.10333],[-1.1427,15.2998,0.10379],[-1.1579,15.3095,0.10425],[-1.1728,15.32,0.10471],[-1.1875,15.3314,0.10517],[-1.2019,15.3439,0.10562],[-1.216,15.3572,0.10608],[-1.2298,15.3717,0.10654],[-1.2433,15.3871,0.107],[-1.2565,15.4036,0.10746],[-1.2693,15.4211,0.10792],[-1.2819,15.4397,0.10837],[-1.2941,15.4593,0.10883],[-1.306,15.4798,0.10929],[-1.3175,15.5014,0.10974],[-1.3287,15.524,0.1102],[-1.3395,15.5476,0.11065],[-1.3499,15.5723,0.1111],[-1.36,15.5979,0.11156],[-1.3697,15.6246,0.11201],[-1.379,15.6523,0.11246],[-1.388,15.681,0.11291],[-1.3966,15.7107,0.11335],[-1.4047,15.7415,0.1138],[-1.4125,15.7732,0.11424],[-1.4199,15.8058,0.11469],[-1.427,15.8394,0.11513],[-1.4336,15.8738,0.11557],[-1.4398,15.909,0.11601],[-1.4456,15.9451,0.11644],[-1.4511,15.9818,0.11688],[-1.4561,16.0194,0.11731],[-1.4607,16.0575,0.11774],[-1.465,16.0964,0.11816],[-1.4688,16.1358,0.11859],[-1.4723,16.1759,0.11901],[-1.4753,16.2166,0.11943],[-1.478,16.258,0.11985],[-1.4803,16.2999,0.12026],[-1.4823,16.3425,0.12067],[-1.4838,16.3858,0.12108],[-1.485,16.4298,0.12148],[-1.4859,16.4746,0.12188],[-1.4864,16.52,0.12228],[-1.4866,16.5663,0.12268],[-1.4864,16.6133,0.12307],[-1.4859,16.6612,0.12346],[-1.4851,16.71,0.12384],[-1.4839,16.7595,0.12422],[-1.4825,16.81,0.1246],[-1.4807,16.8614,0.12497],[-1.4787,16.9136,0.12534],[-1.4763,16.9667,0.12571],[-1.4737,17.0208,0.12607],[-1.4708,17.0757,0.12643],[-1.4677,17.1316,0.12678],[-1.4642,17.1883,0.12713],[-1.4606,17.2459,0.12748],[-1.4567,17.3044,0.12782],[-1.4526,17.3637,0.12816],[-1.4482,17.4238,0.12849],[-1.4436,17.4847,0.12882],[-1.4389,17.5464,0.12914],[-1.4339,17.6088,0.12946],[-1.4288,17.6719,0.12978],[-1.4235,17.7357,0.13009],[-1.418,17.8001,0.1304],[-1.4123,17.8651,0.1307],[-1.4065,17.9306,0.13099],[-1.4006,17.9966,0.13129],[-1.3945,18.063,0.13158],[-1.3883,18.1297,0.13186],[-1.3819,18.1967,0.13214],[-1.3755,18.2639,0.13241],[-1.3689,18.3312,0.13268],[-1.3621,18.3986,0.13295],[-1.3553,18.466,0.13321],[-1.3483,18.5333,0.13347],[-1.3413,18.6006,0.13372],[-1.3341,18.6677,0.13397],[-1.3269,18.7346,0.13421],[-1.3195,18.8012,0.13445],[-1.3121,18.8675,0.13469],[-1.3046,18.9335,0.13492],[-1.297,18.9991,0.13514],[-1.2894,19.0642,0.13537],[-1.2816,19.1289,0.13559],[-1.2739,19.1931,0.1358],[-1.2661,19.2567,0.13601],[-1.2583,19.3197,0.13622],[-1.2504,19.382,0.13642],[-1.2425,19.4437,0.13662],[-1.2345,19.5045,0.13681],[-1.2266,19.5647,0.137],[-1.2186,19.624,0.13719],[-1.2107,19.6824,0.13738],[-1.2027,19.74,0.13756],[-1.1947,19.7966,0.13774],[-1.1867,19.8523,0.13791],[-1.1788,19.907,0.13808],[-1.1708,19.9607,0.13825],[-1.1629,20.0133,0.13841],[-1.1549,20.0648,0.13858],[-1.147,20.1152,0.13873],[-1.139,20.1644,0.13889],[-1.1311,20.2125,0.13904],[-1.1232,20.2595,0.1392],[-1.1153,20.3053,0.13934],[-1.1074,20.3499,0.13949],[-1.0996,20.3934,0.13963],[-1.0917,20.4357,0.13977],[-1.0838,20.4769,0.13991],[-1.076,20.517,0.14005],[-1.0681,20.556,0.14018],[-1.0603,20.5938,0.14031],[-1.0525,20.6306,0.14044],[-1.0447,20.6663,0.14057],[-1.0368,20.7008,0.1407],[-1.029,20.7344,0.14082],[-1.0212,20.7668,0.14094],[-1.0134,20.7982,0.14106],[-1.0055,20.8286,0.14118],[-0.9977,20.858,0.1413],[-0.9898,20.8863,0.14142],[-0.9819,20.9137,0.14153],[-0.974,20.9401,0.14164],[-0.9661,20.9656,0.14176],[-0.9582,20.9901,0.14187],[-0.9503,21.0138,0.14198],[-0.9423,21.0367,0.14208],[-0.9344,21.0587,0.14219],[-0.9264,21.0801,0.1423],[-0.9184,21.1007,0.1424],[-0.9104,21.1206,0.1425],[-0.9024,21.1399,0.14261],[-0.8944,21.1586,0.14271],[-0.8863,21.1768,0.14281],[-0.8783,21.1944,0.14291],[-0.8703,21.2116,0.14301],[-0.8623,21.2282,0.14311],[-0.8542,21.2444,0.1432],[-0.8462,21.2603,0.1433],[-0.8382,21.2757,0.1434],[-0.8301,21.2908,0.14349],[-0.8221,21.3055,0.14359],[-0.814,21.32,0.14368],[-0.806,21.3341,0.14377],[-0.798,21.348,0.14386],[-0.7899,21.3617,0.14396],[-0.7819,21.3752,0.14405],[-0.7738,21.3884,0.14414],[-0.7658,21.4014,0.14423],[-0.7577,21.4143,0.14432],[-0.7496,21.4269,0.14441]]};
+
+  function umurBulan(tglLahir, tglUkur) {
+    var a = String(tglLahir || '').split('-').map(Number), b = String(tglUkur || '').split('-').map(Number);
+    if (a.length < 3 || b.length < 3 || !a[0] || !b[0]) return null;
+    var bln = (b[0] - a[0]) * 12 + (b[1] - a[1]);
+    if (b[2] < a[2]) bln -= 1;
+    return bln < 0 ? null : bln;
+  }
+  function kunci(indikator, jk) {
+    var j = /^p/i.test(String(jk || '')) ? 'P' : /^l/i.test(String(jk || '')) ? 'L' : '';
+    return j ? indikator + j : '';
+  }
+  function lms(indikator, jk, bulan) {
+    var k = kunci(indikator, jk);
+    if (!k || bulan == null || bulan < BULAN_AWAL || bulan > BULAN_AKHIR) return null;
+    return LMS[k][bulan - BULAN_AWAL];
+  }
+  function nilaiPadaZ(p, z) { return p[1] * Math.pow(1 + p[0] * p[2] * z, 1 / p[0]); }
+  function zskor(indikator, jk, bulan, y) {
+    var p = lms(indikator, jk, bulan);
+    y = Number(y);
+    if (!p || !(y > 0)) return null;
+    var L = p[0], M = p[1], S = p[2];
+    var z = (Math.pow(y / M, L) - 1) / (S * L);
+    if (indikator === 'imtu' && Math.abs(z) > 3) {
+      var sd3 = nilaiPadaZ(p, z > 0 ? 3 : -3), sd2 = nilaiPadaZ(p, z > 0 ? 2 : -2);
+      z = z > 0 ? 3 + (y - sd3) / (sd3 - sd2) : -3 + (y - sd3) / (sd2 - sd3);
+    }
+    return z;
+  }
+  /** Nilai ukur pada z tertentu (untuk data simulasi dan grafik). */
+  function nilaiDariZ(indikator, jk, bulan, z) {
+    var p = lms(indikator, jk, bulan);
+    return p ? nilaiPadaZ(p, z) : null;
+  }
+  // Ambang dibandingkan pada z yang dibulatkan 2 desimal agar sama dengan angka yang ditampilkan.
+  function r2(z) { return Math.round(z * 100) / 100; }
+  function kategoriTbu(z) {
+    if (z == null) return '';
+    z = r2(z);
+    return z < -3 ? 'Sangat pendek' : z < -2 ? 'Pendek' : z <= 3 ? 'Normal' : 'Tinggi';
+  }
+  function kategoriImtu(z) {
+    if (z == null) return '';
+    z = r2(z);
+    return z < -3 ? 'Gizi buruk' : z < -2 ? 'Gizi kurang' : z <= 1 ? 'Gizi baik' : z <= 2 ? 'Gizi lebih' : 'Obesitas';
+  }
+  /**
+   * Menilai satu pengukuran. tb dalam cm, bb dalam kg, tanggal 'YYYY-MM-DD', jk 'Laki-laki'/'Perempuan'.
+   * Mengembalikan { umur_bulan, imt, z_tbu, z_imtu, tbu, imtu, dalam_rentang, peringatan }.
+   */
+  function nilai(tglLahir, jk, tglUkur, tb, bb) {
+    var bulan = umurBulan(tglLahir, tglUkur), t = Number(tb), b = Number(bb);
+    var imt = t > 0 && b > 0 ? b / Math.pow(t / 100, 2) : null;
+    var zt = zskor('tbu', jk, bulan, t), zi = imt ? zskor('imtu', jk, bulan, imt) : null;
+    var o = {
+      umur_bulan: bulan == null ? '' : String(bulan),
+      imt: imt ? imt.toFixed(1) : '',
+      z_tbu: zt == null ? '' : r2(zt).toFixed(2),
+      z_imtu: zi == null ? '' : r2(zi).toFixed(2),
+      tbu: kategoriTbu(zt), imtu: kategoriImtu(zi),
+      dalam_rentang: bulan != null && bulan >= BULAN_AWAL && bulan <= BULAN_AKHIR && !!kunci('tbu', jk),
+      peringatan: ''
+    };
+    if (!o.dalam_rentang) o.peringatan = bulan == null ? 'Tanggal lahir atau jenis kelamin belum lengkap.' : 'Umur ' + bulan + ' bulan di luar rentang rujukan WHO 2007 (61-228 bulan); z-score tidak dihitung.';
+    else if ((zt != null && Math.abs(zt) > 5) || (zi != null && Math.abs(zi) > 5)) o.peringatan = 'Z-score di luar +/-5 SD. Periksa kembali hasil ukur, satuan, dan tanggal lahir.';
+    return o;
+  }
+  return { umurBulan: umurBulan, zskor: zskor, nilaiDariZ: nilaiDariZ, kategoriTbu: kategoriTbu, kategoriImtu: kategoriImtu, nilai: nilai, BULAN_AWAL: BULAN_AWAL, BULAN_AKHIR: BULAN_AKHIR };
+})();
+
+if (typeof module !== 'undefined' && module.exports) module.exports = Antropometri;
+
+</script>
+<script>
+/* SIRUKA PENTING — aplikasi klien (satu halaman) */
+(function () {
+  'use strict';
+
+  // =====================================================================
+  // Keadaan dan lapisan API
+  // =====================================================================
+  var S = { token: null, user: null, mode: 'simulasi', opsi: null, hari_ini: '', hal: '', param: {}, noMuat: 0, belum_dibaca: 0, polling: [], cache: {} };
+  var API_URL = /<|^\s*$/.test(window.SIRUKA_API || '') ? '' : window.SIRUKA_API; // abaikan contoh <REF-PROYEK> yang belum diganti
+  var KUNCI_TOKEN = window.ServerTiruan ? 'siruka_token_peragaan' : 'siruka_token';
+
+  function panggilFetch(aksi, payload) {
+    return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: S.token, aksi: aksi, payload: payload || {} }) })
+      .then(function (r) {
+        return r.json().catch(function () { throw new Error('Server memberi respons tidak valid (HTTP ' + r.status + ').'); });
+      }, function () { throw new Error('Gagal menghubungi server. Periksa koneksi internet.'); });
+  }
+
+  function api(aksi, payload) {
+    return new Promise(function (resolve, reject) {
+      function selesai(res) {
+        if (res && res.ok) return resolve(res.data);
+        var e = new Error(res ? res.error : 'Server tidak memberi respons.');
+        e.sesi = !!(res && res.sesi);
+        reject(e);
+      }
+      if (API_URL) {
+        panggilFetch(aksi, payload).then(selesai, reject);
+      } else if (window.ServerTiruan) {
+        window.ServerTiruan.api(S.token, aksi, payload || {}).then(selesai, reject);
+      } else reject(new Error('Alamat server belum diatur. Isi config.js (SIRUKA_API).'));
+    }).catch(function (e) {
+      if (e.sesi && aksi !== 'profil') { keluarLokal(); toast(e.message, 'galat'); }
+      throw e;
+    });
+  }
+
+  // =====================================================================
+  // Utilitas
+  // =====================================================================
+  var BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  var BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  function h(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function tglID(s, panjang) {
+    if (!s) return '-';
+    var p = String(s).slice(0, 10).split('-');
+    if (p.length < 3) return h(s);
+    return Number(p[2]) + ' ' + (panjang ? BULAN : BLN)[Number(p[1]) - 1] + ' ' + p[0];
+  }
+  function bulanID(ym) { var p = ym.split('-'); return BULAN[Number(p[1]) - 1] + ' ' + p[0]; }
+  function tambahHari(s, n) { var d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function jam(w) { return w ? w.slice(11, 16).replace(':', '.') : ''; }
+  function waktuRingkas(w) {
+    if (!w) return '';
+    var t = w.slice(0, 10);
+    if (t === S.hari_ini) return jam(w);
+    if (t === tambahHari(S.hari_ini, -1)) return 'Kemarin';
+    return tglID(t);
+  }
+  function zID(z) { if (z === '' || z == null) return ''; var n = Number(z); return (n > 0 ? '+' : n < 0 ? '\u2212' : '') + Math.abs(n).toFixed(2).replace('.', ','); }
+  function nilaiOtomatis(a, tanggal, tb, bb) {
+    if (!window.Antropometri || !a) return null;
+    var t = String(tb || '').replace(',', '.'), b = String(bb || '').replace(',', '.');
+    if (!(Number(t) > 0) || !(Number(b) > 0)) return null;
+    return Antropometri.nilai(a.tgl_lahir, a.jk, tanggal, Number(t), Number(b));
+  }
+  function htmlNilaiOtomatis(n, menunggu) {
+    if (!n) return '';
+    if (!n.dalam_rentang) return '<span class="redup">' + h(n.peringatan) + '</span>';
+    return 'TB/U <b>' + h(n.tbu) + '</b> (z ' + zID(n.z_tbu) + ') • IMT/U <b>' + h(n.imtu) + '</b> (z ' + zID(n.z_imtu) + ')' +
+      (menunggu ? ' <span class="redup">— dihitung otomatis, menunggu verifikasi Petugas UKS</span>' : '') +
+      (n.peringatan ? '<div style="color:var(--merah-t)">' + h(n.peringatan) + '</div>' : '');
+  }
+  var SUMBER_Z = 'Z-score dihitung otomatis dengan WHO Reference 2007 (metode LMS) untuk usia 61–228 bulan, umur dalam bulan penuh. Kategori IMT/U mengikuti Permenkes 2/2020; kategori TB/U usia 5–18 tahun memakai ambang TB/U Permenkes 2/2020 untuk 0–60 bulan karena Permenkes tidak menetapkan TB/U usia 5–18 tahun.';
+
+  function angka(v, sat) { if (v === '' || v == null) return '-'; return String(v).replace('.', ',') + (sat ? ' ' + sat : ''); }
+  function imt(tb, bb) { var t = Number(String(tb).replace(',', '.')) / 100, b = Number(String(bb).replace(',', '.')); if (!t || !b) return ''; return (Math.round(b / (t * t) * 10) / 10).toFixed(1); }
+  function tunda(fn, ms) { var t; return function () { var a = arguments, s = this; clearTimeout(t); t = setTimeout(function () { fn.apply(s, a); }, ms); }; }
+  function el(id) { return document.getElementById(id); }
+  function isi(id, html) { var e = el(id); if (e) e.innerHTML = html; return e; }
+  function opsiHtml(list, nilai, kosong) {
+    return (kosong != null ? '<option value="">' + h(kosong) + '</option>' : '') + list.map(function (o) {
+      var v = typeof o === 'object' ? o.v : o, l = typeof o === 'object' ? o.l : o;
+      return '<option value="' + h(v) + '"' + (String(v) === String(nilai == null ? '' : nilai) ? ' selected' : '') + '>' + h(l) + '</option>';
+    }).join('');
+  }
+
+  // Ikon garis (24x24)
+  var IK = {
+    home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+    users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14c2.6.2 4.5 2.3 4.5 5"/>',
+    clipboard: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9z"/><path d="M9 13l2 2 4-4"/>',
+    arrows: '<path d="M4 8h15l-3-3"/><path d="M20 16H5l3 3"/>',
+    chart: '<path d="M5 20v-5"/><path d="M10 20v-9"/><path d="M15 20V7"/><path d="M20 20V4"/>',
+    book: '<path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6v14"/>',
+    chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/>',
+    file: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h7"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    check: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+    ok: '<path d="M5 12l5 5 9-10"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    eyeoff: '<path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0122 12s-1.2 2.4-3.6 4.5M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7c1.8 0 3.4-.5 4.7-1.2"/><path d="M9.9 9.9a3 3 0 004.2 4.2"/>',
+    logout: '<path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h11"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',
+    hospital: '<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M12 8v6M9 11h6"/><path d="M9 21v-3h6v3"/>',
+    tooth: '<path d="M7 3c-2.5 0-4 2-4 4.5 0 3 1.5 4.5 2 8 .4 3 1 5.5 2.5 5.5S9.5 18 10 16c.4-1.3 1.2-2 2-2s1.6.7 2 2c.5 2 .5 5 2 5s2.1-2.5 2.5-5.5c.5-3.5 2-5 2-8C20.5 5 19 3 16.5 3c-2 0-3 1-4.5 1S9 3 7 3z"/>',
+    ruler: '<rect x="8" y="2" width="8" height="20" rx="1"/><path d="M8 6h3M8 10h4M8 14h3M8 18h4"/>',
+    send: '<path d="M3 11l18-8-8 18-2-8z"/>',
+    clip: '<path d="M20 12l-8 8a5 5 0 01-7-7l9-9a3.5 3.5 0 015 5l-9 9a2 2 0 01-3-3l8-8"/>',
+    bookmark: '<path d="M6 3h12v18l-6-4-6 4z"/>',
+    download: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 20h16"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    alert: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    chevron: '<path d="M9 6l6 6-6 6"/>',
+    down: '<path d="M6 9l6 6 6-6"/>',
+    back: '<path d="M15 6l-6 6 6 6"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+    bell: '<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/>',
+    school: '<path d="M3 10l9-5 9 5-9 5z"/><path d="M7 12v5c3 2 7 2 10 0v-5"/>',
+    edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+    trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',
+    apple: '<path d="M12 8c-1.5-2-5-2.5-6.5.5-1.5 3 0 8 2.5 10.5 1.2 1.2 2.4 1 4 0 1.6 1 2.8 1.2 4 0 2.5-2.5 4-7.5 2.5-10.5C17 5.5 13.5 6 12 8z"/><path d="M12 8c0-2 1-4 3-5"/>',
+    share: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>',
+    refresh: '<path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/>',
+    printer: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>'
+  };
+  function ik(n, kelas, gaya) { return '<svg class="svg ' + (kelas || '') + '" ' + (gaya ? 'style="' + gaya + '" ' : '') + 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IK[n] || '') + '</svg>'; }
+
+  function logo(ukuran) {
+    function anak(dx, rambut) {
+      return '<g transform="translate(' + dx + ',0)">' +
+        '<rect x="5" y="41" width="24" height="20" rx="6" fill="#fff"/>' +
+        '<path d="M17 43l-3 10 3 4 3-4z" fill="#d62828"/>' +
+        (rambut ? '<path d="M24 30c4 2 5 8 2 12" stroke="#5a3a22" stroke-width="3" fill="none" stroke-linecap="round"/>' : '') +
+        '<circle cx="17" cy="31" r="10.5" fill="#f6c79c"/>' +
+        '<path d="M6.5 29a10.5 10.5 0 0121 0z" fill="#d62828"/><path d="M14 22a4 4 0 016 0" fill="#fff"/>' +
+        '<rect x="4" y="27" width="21" height="3.2" rx="1.6" fill="#b51d1d"/>' +
+        '<circle cx="13.5" cy="33" r="1.3" fill="#3a2a1a"/><circle cx="20.5" cy="33" r="1.3" fill="#3a2a1a"/>' +
+        '<path d="M14 37q3 2.6 6 0" stroke="#a0522d" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>';
+    }
+    return '<svg width="' + ukuran + '" height="' + ukuran + '" viewBox="0 0 66 64" aria-hidden="true">' + anak(0, false) + anak(30, true) + '</svg>';
+  }
+  function daun() {
+    return '<svg class="daun" viewBox="0 0 230 120" width="100%" aria-hidden="true"><path d="M-10 120 C 60 60, 150 110, 240 40 L 240 130 L -10 130 Z" fill="#0f9d84" opacity=".35"/>' +
+      '<path d="M20 112 C 30 70, 60 50, 95 40 C 85 70, 60 95, 20 112 Z" fill="#33c49f"/><path d="M22 110 C 45 85, 65 65, 92 43" stroke="#0b6b5b" stroke-width="2" fill="none"/>' +
+      '<path d="M40 115 C 60 95, 95 88, 125 92 C 105 110, 75 118, 40 115 Z" fill="#7fe0c4"/></svg>';
+  }
+  function gambarKategori(kat, besar) {
+    var n = kat === 'gigi' ? 'tooth' : kat === 'gizi' ? 'apple' : 'hospital';
+    var w = kat === 'gigi' ? '#1d8ad9' : kat === 'gizi' ? '#3a9a2f' : '#0f9d84';
+    var s = besar ? 92 : 58;
+    return '<div style="width:' + s + 'px;height:' + s + 'px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.08);color:' + w + '">' + ik(n, '', 'width:' + (s * 0.55) + 'px;height:' + (s * 0.55) + 'px') + '</div>';
+  }
+
+  var WARNA = { menunggu_kunjungan: 'kuning', menunggu_hasil: 'ungu', sudah_berkunjung: 'ungu', perlu_verifikasi: 'biru', menunggu_verifikasi: 'biru', perlu_rujukan: 'merah', selesai: 'hijau', terverifikasi: 'hijau', belum_skrining: 'abu', draf: 'abu', perlu_konfirmasi: 'oranye', belum: 'oranye', hadir: 'hijau', kendala: 'merah' };
+  var IKON = { menunggu_kunjungan: 'clock', menunggu_hasil: 'clock', sudah_berkunjung: 'clock', perlu_verifikasi: 'file', menunggu_verifikasi: 'file', perlu_rujukan: 'alert', selesai: 'check', terverifikasi: 'check', belum_skrining: 'clipboard', perlu_konfirmasi: 'users', belum: 'clock', hadir: 'check', kendala: 'alert' };
+  var LABEL_LAIN = { draf: 'Draf', terverifikasi: 'Terverifikasi', menunggu_verifikasi: 'Menunggu verifikasi', sudah_berkunjung: 'Menunggu hasil pelayanan' };
+  function labelStatus(st) {
+    var o = S.opsi || {};
+    return (o.status && o.status[st]) || (o.statusRujukan && o.statusRujukan[st]) || LABEL_LAIN[st] || st;
+  }
+  function lencana(st, label) {
+    return '<span class="lencana l-' + (WARNA[st] || 'abu') + '">' + (IKON[st] ? ik(IKON[st]) : '') + h(label || labelStatus(st)) + '</span>';
+  }
+  function lencanaKonfirmasi(k) { return lencana(k || 'belum', (S.opsi.konfirmasi || {})[k || 'belum']); }
+
+  function memuatHtml(teks) { return '<div class="memuat"><div class="pemutar"></div>' + h(teks || 'Memuat data…') + '</div>'; }
+  function kosongHtml(teks) { return '<div class="kosong">' + h(teks) + '</div>'; }
+  function kartuAngka(ikon, warna, label, nilai, kelas, aksiAttr) {
+    return '<div class="kartu-angka ' + (kelas || '') + '"' + (aksiAttr ? ' role="button" tabindex="0" style="cursor:pointer" ' + aksiAttr : '') + '><div class="ikon ' + warna + '">' + ik(ikon) + '</div><div><div class="label">' + h(label) + '</div><div class="nilai' + (String(nilai).length > 6 ? ' sedang' : '') + '">' + h(nilai) + '</div></div></div>';
+  }
+  function navAttr(hal, param) {
+    var a = 'data-aksi="nav" data-hal="' + h(hal) + '"';
+    Object.keys(param || {}).forEach(function (k) { if (param[k] != null && param[k] !== '') a += ' data-p-' + k + '="' + h(param[k]) + '"'; });
+    return a;
+  }
+  function pager(d, tabel) {
+    if (!d.total) return '';
+    var awal = (d.hal - 1) * d.per + 1, akhir = Math.min(d.total, d.hal * d.per);
+    var b = [], jml = d.jml_hal;
+    function tb(n, label, aktif, mati) { return '<button ' + (aktif ? 'class="aktif" ' : '') + (mati ? 'disabled ' : '') + 'data-aksi="ganti-hal" data-tabel="' + tabel + '" data-no="' + n + '">' + label + '</button>'; }
+    b.push(tb(d.hal - 1, '‹', false, d.hal <= 1));
+    var lihat = {};
+    [1, 2, 3, d.hal - 1, d.hal, d.hal + 1, jml].forEach(function (n) { if (n >= 1 && n <= jml) lihat[n] = 1; });
+    var prev = 0;
+    Object.keys(lihat).map(Number).sort(function (a, b2) { return a - b2; }).forEach(function (n) {
+      if (n - prev > 1) b.push('<span class="redup">…</span>');
+      b.push(tb(n, n, n === d.hal)); prev = n;
+    });
+    b.push(tb(d.hal + 1, '›', false, d.hal >= jml));
+    return '<div class="halaman-nav"><span class="redup kecil">Menampilkan ' + awal + '–' + akhir + ' dari ' + d.total + '</span><div class="baris ujung" style="gap:6px">' + b.join('') + '</div></div>';
+  }
+  function bidang(label, input, kelas, bantuan) { return '<div class="bidang ' + (kelas || '') + '"><label>' + h(label) + '</label>' + input + (bantuan ? '<small>' + bantuan + '</small>' : '') + '</div>'; }
+  function rincian(pasangan) { return '<dl class="rincian">' + pasangan.map(function (p) { return '<dt>' + h(p[0]) + '</dt><dd>' + (p[2] ? p[1] : h(p[1] == null || p[1] === '' ? '-' : p[1])) + '</dd>'; }).join('') + '</dl>'; }
+  function langkahRujukan(status) {
+    var i = status === 'menunggu_kunjungan' ? 1 : status === 'sudah_berkunjung' ? 2 : 3;
+    var L = ['Rujukan dibuat', 'Menunggu kunjungan', 'Hasil pelayanan'];
+    return '<div class="langkah">' + L.map(function (t, n) {
+      var kls = n < i ? 'selesai' : n === i ? 'aktif' : '';
+      if (i === 3) kls = 'selesai';
+      return '<div class="l ' + kls + '"><div class="b">' + (kls === 'selesai' ? ik('ok') : '') + '</div>' + t + '</div>';
+    }).join('') + '</div>';
+  }
+
+  // ---- Toast, modal -----------------------------------------------------
+  function toast(pesan, jenis) {
+    var t = document.createElement('div');
+    t.className = 'toast ' + (jenis || '');
+    t.innerHTML = ik(jenis === 'galat' ? 'alert' : jenis === 'sukses' ? 'check' : 'info') + '<div>' + h(pesan) + '</div>';
+    el('toast-akar').appendChild(t);
+    setTimeout(function () { t.remove(); }, jenis === 'galat' ? 6000 : 3500);
+  }
+  function modal(judul, badan, opsi) {
+    opsi = opsi || {};
+    el('modal-akar').innerHTML = '<div class="modal-latar"><div class="modal ' + (opsi.lebar ? 'lebar' : '') + '" role="dialog" aria-modal="true" aria-label="' + h(judul) + '">' +
+      '<div class="modal-kepala"><h3>' + h(judul) + '</h3><button class="tutup" type="button" data-aksi="tutup-modal" aria-label="Tutup">' + ik('x') + '</button></div>' + badan + '</div></div>';
+    var f = el('modal-akar').querySelector('.modal-isi input:not([type=hidden]):not([readonly]), .modal-isi select, .modal-isi textarea');
+    if (f && !opsi.tanpaFokus) setTimeout(function () { f.focus(); }, 40);
+  }
+  function modalForm(judul, nama, isiHtml, labelKirim, opsi) {
+    opsi = opsi || {};
+    modal(judul, '<form data-form="' + nama + '" novalidate><div class="modal-isi"><div class="galat-form" hidden></div>' + isiHtml + '</div>' +
+      '<div class="modal-kaki">' + (opsi.kakiKiri || '') + '<button type="button" class="tombol garis" data-aksi="tutup-modal">' + h(opsi.batal || 'Batal') + '</button>' +
+      (labelKirim ? '<button type="submit" class="tombol">' + labelKirim + '</button>' : '') + '</div></form>', opsi);
+  }
+  function modalInfo(judul, isiHtml, kaki, opsi) {
+    modal(judul, '<div class="modal-isi">' + isiHtml + '</div><div class="modal-kaki">' + (kaki || '') + '<button type="button" class="tombol garis" data-aksi="tutup-modal">Tutup</button></div>', Object.assign({ tanpaFokus: true }, opsi || {}));
+  }
+  function tutupModal() { el('modal-akar').innerHTML = ''; }
+  function konfirmasi(judul, pesan, labelYa, fn, bahaya) {
+    S.konfirmasiFn = fn;
+    modalForm(judul, 'konfirmasi', '<p style="margin:0">' + pesan + '</p>', h(labelYa || 'Ya, lanjutkan'));
+    if (bahaya) el('modal-akar').querySelector('[type=submit]').classList.add('bahaya');
+  }
+  function dataForm(f) {
+    var o = {};
+    Array.prototype.forEach.call(f.elements, function (e) {
+      if (!e.name) return;
+      if (e.type === 'checkbox') o[e.name] = e.checked;
+      else if (e.type === 'radio') { if (e.checked) o[e.name] = e.value; else if (!(e.name in o)) o[e.name] = ''; }
+      else o[e.name] = e.value;
+    });
+    return o;
+  }
+
+  // =====================================================================
+  // Kerangka, menu, navigasi
+  // =====================================================================
+  var MENU = {
+    petugas: [['dashboard', 'Dashboard', 'home'], ['anak', 'Data Anak', 'users'], ['skrining', 'Skrining', 'clipboard'], ['rujukan', 'Rujukan', 'arrows'], ['pertumbuhan', 'Pertumbuhan', 'chart'], ['edukasi', 'Edukasi', 'book'], ['komunikasi', 'Komunikasi', 'chat'], ['laporan', 'Laporan', 'file']],
+    guru: [['dashboard', 'Dashboard', 'home'], ['siswa', 'Siswa Sekolah', 'users'], ['jadwal', 'Jadwal Skrining', 'calendar'], ['status_rujukan', 'Status Rujukan', 'hospital'], ['edukasi', 'Edukasi', 'book'], ['komunikasi', 'Komunikasi', 'chat'], ['laporan', 'Laporan Sekolah', 'chart']],
+    ortu: [['dashboard', 'Dashboard', 'home'], ['profil', 'Profil Anak', 'user'], ['hasil_skrining', 'Hasil Skrining', 'clipboard'], ['rujukan_anak', 'Rujukan Anak', 'hospital'], ['pertumbuhan', 'Pertumbuhan', 'chart'], ['edukasi', 'Edukasi', 'book'], ['komunikasi', 'Komunikasi', 'chat']]
+  };
+  var JUDUL_LAIN = { anak_detail: ['Data Anak', 'anak'], pengguna: ['Kelola Pengguna', ''] };
+  var HAL = {}, AKSI = {}, FORM = {}, UBAH = {}, KETIK = {};
+
+  function renderKerangka() {
+    var menu = MENU[S.user.peran];
+    var aktif = (JUDUL_LAIN[S.hal] && JUDUL_LAIN[S.hal][1]) || S.hal;
+    var judul = (menu.filter(function (m) { return m[0] === S.hal; })[0] || [])[1] || (JUDUL_LAIN[S.hal] || [])[0] || '';
+    if (!el('konten')) {
+      el('app').innerHTML = '<div class="tata" id="tata"><div class="tirai" data-aksi="tutup-menu"></div>' +
+        '<aside class="samping"><div class="logo">' + logo(46) + '<b>SIRUKA<br>PENTING</b></div><nav class="nav" id="nav"></nav>' + daun() + '</aside>' +
+        '<div class="utama"><header class="atas"><button class="burger" data-aksi="buka-menu" aria-label="Menu">' + ik('menu') + '</button><h1 id="judul-hal"></h1>' +
+        '<span class="lencana-mode ' + (S.mode === 'ujicoba' ? 'uji' : '') + '">' + (S.mode === 'ujicoba' ? 'UJI COBA' : 'DATA SIMULASI') + '</span>' +
+        '<div class="akun"><span class="pemisah"></span><button data-aksi="menu-akun" aria-haspopup="true">' + ik('user', '', 'width:22px;height:22px') + '<span class="nama-akun">' + h(S.user.peran_label) + '</span>' + ik('down') + '</button><div id="menu-akun"></div></div></header>' +
+        '<main class="konten" id="konten"></main></div></div>';
+    }
+    isi('nav', menu.map(function (m) {
+      var jml = m[0] === 'komunikasi' && S.belum_dibaca ? '<span class="jml">' + S.belum_dibaca + '</span>' : '';
+      return '<button class="' + (m[0] === aktif ? 'aktif' : '') + '" ' + navAttr(m[0]) + '>' + ik(m[2]) + '<span>' + h(m[1]) + '</span>' + jml + '</button>';
+    }).join(''));
+    isi('judul-hal', h(judul));
+    document.title = judul + ' · SIRUKA PENTING';
+  }
+
+  function buka(hal, param) {
+    S.hal = hal; S.param = param || {};
+    hentikanPolling();
+    tutupModal();
+    renderKerangka();
+    var t = el('tata'); if (t) t.classList.remove('menu-buka');
+    isi('menu-akun', '');
+    muatHalaman();
+    window.scrollTo(0, 0);
+  }
+  function muatHalaman() {
+    var kunci = S.user.peran + ':' + S.hal;
+    var fn = HAL[kunci] || HAL['*:' + S.hal];
+    var k = el('konten'), no = ++S.noMuat;
+    if (!fn) { k.innerHTML = kosongHtml('Halaman tidak tersedia untuk peran Anda.'); return; }
+    k.innerHTML = memuatHtml();
+    Promise.resolve().then(function () { return fn(k, S.param, no); }).catch(function (e) {
+      if (no !== S.noMuat) return;
+      k.innerHTML = '<div class="panel"><div class="kosong">' + ik('alert') + ' ' + h(e.message) + '<br><br><button class="tombol garis" data-aksi="muat-ulang">' + ik('refresh') + ' Coba lagi</button></div></div>';
+    });
+  }
+  function aktif(no) { return no === S.noMuat; }
+  function mulaiPolling(fn, ms) { S.polling.push(setInterval(function () { if (!document.hidden) fn(); }, ms)); }
+  function hentikanPolling() { S.polling.forEach(clearInterval); S.polling = []; }
+  function perbaruiLencanaPesan() {
+    return api('pesan.belum_dibaca').then(function (d) {
+      if (d.jumlah !== S.belum_dibaca) { S.belum_dibaca = d.jumlah; renderKerangka(); }
+    }).catch(function () {});
+  }
+
+  // ---- Sesi -------------------------------------------------------------
+  function simpanToken(t, ingat) { S.token = t; try { (ingat ? localStorage : sessionStorage).setItem(KUNCI_TOKEN, t); } catch (e) { } }
+  function hapusToken() { S.token = null; try { localStorage.removeItem(KUNCI_TOKEN); sessionStorage.removeItem(KUNCI_TOKEN); } catch (e) { } }
+  function keluarLokal() {
+    hentikanPolling(); clearInterval(S.pollingPesan); hapusToken(); S.user = null; S.cache = {}; S.anakOrtu = null;
+    tutupModal(); tampilLogin();
+  }
+  async function masukDenganToken() {
+    var d = await api('profil');
+    S.user = d.user; S.mode = d.mode; S.opsi = d.opsi; S.hari_ini = d.hari_ini; S.belum_dibaca = d.belum_dibaca;
+    el('app').innerHTML = '';
+    clearInterval(S.pollingPesan);
+    S.pollingPesan = setInterval(function () { if (!document.hidden && S.user) perbaruiLencanaPesan(); }, 60000);
+    buka('dashboard');
+  }
+
+  // =====================================================================
+  // Login
+  // =====================================================================
+  function tampilLogin() {
+    document.title = 'Masuk · SIRUKA PENTING';
+    el('app').innerHTML = '<div class="login"><div class="login-kiri"><div class="baris">' + logo(54) + '<b style="font-size:22px;font-weight:800;line-height:1.05">SIRUKA<br>PENTING</b></div>' +
+      '<h1>Bersama menjaga kesehatan anak sekolah</h1><p>Sistem Rujukan Karies Gigi dan Pemantauan Stunting</p>' + ilustrasiLogin() + '</div>' +
+      '<div class="login-kanan"><div class="kartu-login"><h2>Selamat datang</h2><p class="redup" style="margin:4px 0 18px">Masuk untuk mengakses layanan SIRUKA PENTING.</p>' +
+      '<form data-form="masuk" class="kolom" novalidate><div class="galat-form" hidden></div>' +
+      bidang('Email atau nama pengguna', '<input class="masukan" name="username" autocomplete="username" placeholder="Masukkan email atau nama pengguna">') +
+      bidang('Kata sandi', '<div class="sandi"><input class="masukan" name="sandi" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" style="width:100%;padding-right:40px"><button type="button" data-aksi="lihat-sandi" aria-label="Tampilkan kata sandi">' + ik('eye') + '</button></div>') +
+      '<div class="baris antara"><label class="cek"><input type="checkbox" name="ingat"> Ingat saya</label><a href="#" data-aksi="lupa-sandi">Lupa kata sandi?</a></div>' +
+      '<button class="tombol lebar" type="submit" style="padding:11px">Masuk</button>' +
+      '<p class="kecil" style="text-align:center;margin:4px 0 0">Belum memiliki akun? Hubungi administrator.</p>' +
+      '<div class="catatan-info hijau">' + ik('lock') + '<span>Gunakan akun sesuai hak akses Anda.</span></div></form>' +
+      '<div id="akun-demo"></div></div></div></div>';
+    api('awal').then(function (a) {
+      S.mode = a.mode;
+      if (!a.siap) { isi('akun-demo', '<div class="catatan-info kuning" style="margin-top:14px">' + ik('alert') + '<span>Basis data belum disiapkan. Buka spreadsheet, lalu pilih menu SIRUKA PENTING › Siapkan basis data.</span></div>'); return; }
+      if (a.akun_demo) {
+        isi('akun-demo', '<div class="akun-demo"><div class="tebal" style="margin-bottom:8px">Akun peragaan (data simulasi)</div><div class="baris">' +
+          a.akun_demo.map(function (x) { return '<button type="button" class="tombol garis kecil" data-aksi="masuk-demo" data-u="' + h(x.username) + '" data-s="' + h(x.sandi) + '">' + h(x.peran) + '</button>'; }).join('') +
+          '</div><p class="kecil redup" style="margin:8px 0 0">Kata sandi semua akun peragaan: <b>' + h(a.akun_demo[0].sandi) + '</b>.' +
+          (window.ServerTiruan ? ' <a href="#" data-aksi="reset-demo">Atur ulang data peragaan</a>' : '') + '</p></div>');
+      }
+    }).catch(function (e) { isi('akun-demo', '<div class="galat-form" style="margin-top:14px">' + h(e.message) + '</div>'); });
+  }
+  function ilustrasiLogin() {
+    return '<svg class="ilustrasi" viewBox="0 0 520 300" style="width:100%;max-width:560px;margin-top:auto" aria-hidden="true">' +
+      '<rect x="60" y="20" width="400" height="230" rx="18" fill="#e7f6f2"/><rect x="60" y="20" width="400" height="34" rx="18" fill="#bfe8dc"/>' +
+      '<circle cx="88" cy="37" r="5" fill="#0f9d84"/><circle cx="106" cy="37" r="5" fill="#0f9d84"/><circle cx="124" cy="37" r="5" fill="#0f9d84"/>' +
+      '<rect x="92" y="76" width="150" height="96" rx="14" fill="#0f9d84"/><rect x="278" y="76" width="150" height="96" rx="14" fill="#0f9d84"/>' +
+      '<g transform="translate(140,96) scale(2.3)" fill="#fff" stroke="none"><path d="M7 3c-2.5 0-4 2-4 4.5 0 3 1.5 4.5 2 8 .4 3 1 5.5 2.5 5.5S9.5 18 10 16c.4-1.3 1.2-2 2-2s1.6.7 2 2c.5 2 .5 5 2 5s2.1-2.5 2.5-5.5c.5-3.5 2-5 2-8C20.5 5 19 3 16.5 3c-2 0-3 1-4.5 1S9 3 7 3z"/></g>' +
+      '<g transform="translate(318,92)" fill="#fff"><circle cx="22" cy="10" r="9"/><rect x="11" y="22" width="22" height="34" rx="6"/><rect x="52" y="0" width="16" height="64" rx="3"/></g>' +
+      '<g transform="translate(370,92)" stroke="#0f9d84" stroke-width="3"><path d="M0 10h8M0 22h11M0 34h8M0 46h11"/></g>' +
+      '<rect x="92" y="190" width="336" height="14" rx="7" fill="#bfe8dc"/><rect x="92" y="214" width="220" height="14" rx="7" fill="#d4efe7"/>' +
+      '<circle cx="30" cy="260" r="40" fill="#33c49f" opacity=".5"/><circle cx="500" cy="40" r="26" fill="#33c49f" opacity=".35"/></svg>';
+  }
+  FORM.masuk = async function (d) {
+    if (!d.username || !d.sandi) throw new Error('Isi nama pengguna dan kata sandi.');
+    var r = await api('masuk', { username: d.username, sandi: d.sandi, ingat: d.ingat });
+    simpanToken(r.token, d.ingat);
+    await masukDenganToken();
+  };
+  AKSI['masuk-demo'] = function (t) {
+    var f = document.querySelector('form[data-form="masuk"]');
+    f.username.value = t.dataset.u; f.sandi.value = t.dataset.s;
+    f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+  };
+  AKSI['lihat-sandi'] = function (t) {
+    var i = t.parentNode.querySelector('input');
+    i.type = i.type === 'password' ? 'text' : 'password';
+    t.innerHTML = ik(i.type === 'password' ? 'eye' : 'eyeoff');
+  };
+  AKSI['lupa-sandi'] = function () {
+    modalInfo('Lupa kata sandi', '<p style="margin:0">Hubungi Petugas UKS atau administrator SIRUKA PENTING untuk menyetel ulang kata sandi. Anda akan menerima kata sandi sementara yang dapat diganti setelah masuk.</p>');
+  };
+  AKSI['reset-demo'] = function () {
+    konfirmasi('Atur ulang data peragaan', 'Semua perubahan pada peragaan ini akan dihapus dan data simulasi dibuat ulang.', 'Atur ulang', function () {
+      window.ServerTiruan.reset(); keluarLokal(); toast('Data peragaan diatur ulang.', 'sukses');
+    }, true);
+  };
+
+  // ---- Menu akun ----------------------------------------------------------
+  AKSI['menu-akun'] = function () {
+    var m = el('menu-akun');
+    if (m.innerHTML) { m.innerHTML = ''; return; }
+    m.innerHTML = '<div class="menu-akun"><div class="info"><div class="tebal">' + h(S.user.nama) + '</div><div class="kecil redup">' + h(S.user.peran_label) + (S.user.sekolah ? ' • ' + h(S.user.sekolah) : '') + '</div></div>' +
+      (S.user.peran === 'petugas' ? '<button ' + navAttr('pengguna') + '>' + ik('users') + ' Kelola pengguna</button>' : '') +
+      '<button data-aksi="ganti-sandi">' + ik('key') + ' Ganti kata sandi</button>' +
+      (window.ServerTiruan ? '<button data-aksi="reset-demo">' + ik('refresh') + ' Atur ulang data peragaan</button>' : '') +
+      '<button data-aksi="keluar">' + ik('logout') + ' Keluar</button></div>';
+  };
+  AKSI['keluar'] = function () { api('keluar').catch(function () { }).then(keluarLokal); };
+  AKSI['ganti-sandi'] = function () {
+    isi('menu-akun', '');
+    modalForm('Ganti kata sandi', 'ganti-sandi',
+      bidang('Kata sandi lama', '<input class="masukan" type="password" name="lama" autocomplete="current-password">') +
+      bidang('Kata sandi baru', '<input class="masukan" type="password" name="baru" autocomplete="new-password">', '', 'Minimal 6 karakter.') +
+      bidang('Ulangi kata sandi baru', '<input class="masukan" type="password" name="ulang" autocomplete="new-password">'), 'Simpan');
+  };
+  FORM['ganti-sandi'] = async function (d) {
+    if (d.baru !== d.ulang) throw new Error('Pengulangan kata sandi baru tidak sama.');
+    await api('sandi.ganti', d); tutupModal(); toast('Kata sandi diganti.', 'sukses');
+  };
+  AKSI['buka-menu'] = function () { el('tata').classList.add('menu-buka'); };
+  AKSI['tutup-menu'] = function () { el('tata').classList.remove('menu-buka'); };
+  AKSI['tutup-modal'] = tutupModal;
+  AKSI['muat-ulang'] = function () { muatHalaman(); };
+  AKSI['nav'] = function (t) {
+    var p = {};
+    Object.keys(t.dataset).forEach(function (k) { if (/^p[A-Z]/.test(k)) p[k.charAt(1).toLowerCase() + k.slice(2)] = t.dataset[k]; });
+    buka(t.dataset.hal, p);
+  };
+  FORM.konfirmasi = async function () { var fn = S.konfirmasiFn; tutupModal(); if (fn) await fn(); };
+  AKSI['ganti-hal'] = function (t) { S.param.hal = Number(t.dataset.no); (TABEL[t.dataset.tabel] || muatHalaman)(); };
+  var TABEL = {};
+
+  // =====================================================================
+  // PETUGAS — Dashboard
+  // =====================================================================
+  HAL['petugas:dashboard'] = async function (k, p, no) {
+    var d = await api('dashboard.petugas');
+    if (!aktif(no)) return;
+    S.cache.dasbor = d;
+    var c = d.kartu;
+    k.innerHTML = '<div class="kepala"><div><h2>Pantau anak, pastikan tindak lanjut.</h2></div><div class="ujung baris"><span class="chip" style="padding:7px 10px;font-size:13px">' + ik('calendar') + ' ' + tglID(d.hari_ini, true) + '</span>' +
+      '<button class="tombol" ' + navAttr('skrining') + '>' + ik('plus') + ' Tambah skrining</button></div></div>' +
+      '<div class="grid g4">' +
+      kartuAngka('users', 'w-hijau', 'Anak terdaftar', c.anak, '', navAttr('anak')) +
+      kartuAngka('hospital', 'w-merah', 'Perlu rujukan', c.rujukan, 'ka-merah', navAttr('rujukan')) +
+      kartuAngka('calendar', 'w-kuning', 'Menunggu kunjungan', c.menunggu, 'ka-kuning', navAttr('rujukan', { status: 'menunggu_kunjungan' })) +
+      kartuAngka('check', 'w-hijau', 'Rujukan selesai', c.selesai, 'ka-hijau', navAttr('rujukan', { status: 'selesai' })) + '</div>' +
+      '<div class="grid g-dasbor" style="margin-top:16px"><div class="panel"><div class="panel-kepala"><h3>' + ik('clipboard') + ' Prioritas tindak lanjut</h3></div>' +
+      (d.prioritas.length ? '<div class="tabel-bungkus"><table class="tabel"><thead><tr><th>Kode anak</th><th>Sekolah</th><th>Layanan</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' +
+        d.prioritas.map(function (r) { return '<tr><td class="tebal">' + h(r.id) + '</td><td>' + h(r.sekolah) + '</td><td>' + h(r.layanan) + '</td><td>' + lencana(r.status) + '</td><td><button class="tombol garis kecil" ' + navAttr('anak_detail', { id: r.id }) + '>Lihat detail</button></td></tr>'; }).join('') +
+        '</tbody></table></div>' : kosongHtml('Tidak ada anak yang menunggu tindak lanjut.')) +
+      '<div class="halaman-nav"><span class="redup kecil">' + d.prioritas_total + ' anak memerlukan tindak lanjut</span><button class="tombol polos kecil ujung" ' + navAttr('anak') + '>Lihat semua anak ' + ik('chevron') + '</button></div></div>' +
+      '<div class="panel"><div class="panel-kepala"><h3>' + ik('calendar') + ' Agenda hari ini</h3><button class="tombol garis kecil ujung" data-aksi="agenda-kelola">Kelola agenda</button></div><div class="panel-isi" id="agenda-isi">' + htmlAgenda(d.agenda, 6) + '</div></div></div>' +
+      htmlKomDasbor(d);
+  };
+  function htmlAgenda(list, batas) {
+    if (!list.length) return kosongHtml('Tidak ada agenda untuk hari ini.');
+    var warna = ['', 'merah', 'kuning', 'biru', ''];
+    var label = { rujukan: 'Lihat detail', hubungi_ortu: 'Hubungi orang tua', verifikasi_skrining: 'Verifikasi', pertumbuhan: 'Buka', agenda: 'Ubah' };
+    var tampil = batas ? list.slice(0, batas) : list;
+    return '<div class="daftar-agenda">' + tampil.map(function (a) {
+      return '<div class="item"><span class="titik ' + (warna[a.urut] || '') + '"></span><div style="flex:1;min-width:0"><div class="tebal">' + h(a.judul) + '</div><div class="kecil redup">' +
+        h([a.anak_id, a.sekolah, a.terkait].filter(Boolean).join(' • ')) + '</div></div>' +
+        '<button class="tombol garis kecil" data-aksi="agenda-aksi" data-jenis="' + h(a.aksi) + '" data-anak="' + h(a.anak_id || '') + '" data-ruj="' + h(a.rujukan_id || '') + '" data-ref="' + h(a.ref_id || '') + '">' + h(label[a.aksi] || 'Buka') + '</button></div>';
+    }).join('') + '</div>' + (batas && list.length > batas ? '<button class="tombol polos kecil" data-aksi="agenda-semua">Tampilkan semua (' + list.length + ')</button>' : '');
+  }
+  AKSI['agenda-semua'] = function () { isi('agenda-isi', htmlAgenda(S.cache.dasbor.agenda, 0)); };
+  AKSI['agenda-aksi'] = function (t) {
+    var j = t.dataset.jenis;
+    if (j === 'rujukan') buka('rujukan', { id: t.dataset.ruj });
+    else if (j === 'hubungi_ortu') hubungi({ tujuan: 'ortu', anak_id: t.dataset.anak });
+    else if (j === 'verifikasi_skrining') bukaVerifikasiSkrining(t.dataset.ref);
+    else if (j === 'pertumbuhan') buka('pertumbuhan', { anak_id: t.dataset.anak });
+    else if (j === 'agenda') formAgenda(t.dataset.ref);
+  };
+  function htmlKomDasbor(d) {
+    var o = d.kartu_ortu, g = d.kartu_guru;
+    var kOrtu = o ? '<div class="kartu-kom"><div class="baris"><span class="avatar w-hijau">' + ik('users') + '</span><div><div class="tebal">Orang Tua</div><div class="kecil redup">Anak ' + h(o.anak_id) + ' • ' + h(o.sekolah) + '</div></div><span class="ujung">' + lencana(o.status === 'Ada kendala' ? 'kendala' : 'belum', o.status) + '</span></div>' +
+      '<div class="kecil" style="background:#f5f9f8;border-radius:8px;padding:7px 10px">' + h(o.teks) + '</div><button class="tombol" data-aksi="hubungi" data-tujuan="ortu" data-anak="' + h(o.anak_id) + '"' + (o.ada_ortu ? '' : ' disabled title="Anak belum terhubung dengan akun orang tua"') + '>' + ik('chat') + ' Hubungi orang tua</button></div>'
+      : '<div class="kartu-kom">' + kosongHtml('Semua rencana kunjungan sudah dikonfirmasi orang tua.') + '</div>';
+    var kGuru = g ? '<div class="kartu-kom"><div class="baris"><span class="avatar w-biru">' + ik('school') + '</span><div><div class="tebal">Guru / Pembina UKS</div><div class="kecil redup">' + h(g.sub) + '</div></div><span class="ujung">' + lencana(g.status === 'Pesan baru' ? 'perlu_verifikasi' : g.status === 'Menunggu balasan' ? 'perlu_verifikasi' : 'selesai', g.status) + '</span></div>' +
+      '<div class="kecil" style="background:#f5f9f8;border-radius:8px;padding:7px 10px">' + h(g.teks) + '</div><button class="tombol" ' + navAttr('komunikasi', { id: g.percakapan_id }) + '>' + ik('chat') + ' Hubungi guru</button></div>'
+      : '<div class="kartu-kom"><div class="tebal">Guru / Pembina UKS</div><p class="redup kecil">Belum ada percakapan dengan guru.</p><button class="tombol" data-aksi="pesan-baru">' + ik('chat') + ' Hubungi guru</button></div>';
+    return '<div class="panel"><div class="panel-kepala"><h3>' + ik('chat') + ' Komunikasi Orang Tua dan Guru</h3></div><div class="panel-isi"><div class="grid g2">' + kOrtu + kGuru + '</div>' +
+      '<div class="baris" style="margin-top:12px;border:1px solid var(--garis);border-radius:10px;padding:8px 12px"><button class="tombol garis" ' + (o ? 'data-aksi="hubungi" data-tujuan="bersama" data-anak="' + h(o.anak_id) + '"' : 'data-aksi="pesan-baru"') + '>' + ik('users') + ' Buka percakapan bersama</button><span class="redup kecil">Petugas UKS, orang tua, dan guru sesuai izin akses.</span></div>' +
+      '<p class="catatan-kaki">Informasi dibagikan sesuai kewenangan dan persetujuan.</p></div></div>';
+  }
+  function hubungi(p) {
+    return api('pesan.kontak', p).then(function (r) { buka('komunikasi', { id: r.id, draf: p.draf || '' }); }).catch(function (e) { toast(e.message, 'galat'); });
+  }
+  AKSI['hubungi'] = function (t) { hubungi({ tujuan: t.dataset.tujuan, anak_id: t.dataset.anak || '', sekolah_id: t.dataset.sekolah || '' }); };
+
+  // ---- Agenda ---------------------------------------------------------------
+  async function daftarSekolah() { if (!S.cache.sekolah) S.cache.sekolah = await api('sekolah.daftar'); return S.cache.sekolah; }
+  AKSI['agenda-kelola'] = async function () {
+    var list = await api('agenda.daftar', { dari: S.hari_ini });
+    modalInfo('Kelola agenda', '<div class="baris antara"><span class="redup">Agenda mulai hari ini. Agenda pada tanggal hari ini tampil di dashboard.</span><button class="tombol kecil" data-aksi="agenda-tambah">' + ik('plus') + ' Tambah agenda</button></div>' +
+      (list.length ? '<div class="tabel-bungkus"><table class="tabel"><thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Sekolah</th><th></th></tr></thead><tbody>' + list.map(function (g) {
+        return '<tr><td>' + tglID(g.tanggal) + '</td><td><div class="tebal">' + h(g.judul) + '</div><div class="kecil redup">' + h(g.jenis_label) + '</div></td><td>' + h(g.sekolah) + (g.kelas ? ' • Kelas ' + h(g.kelas) : '') + '</td><td><button class="tombol garis kecil" data-aksi="agenda-ubah" data-id="' + h(g.id) + '">Ubah</button></td></tr>';
+      }).join('') + '</tbody></table></div>' : kosongHtml('Belum ada agenda.')), '', { lebar: true });
+    S.cache.agenda = list;
+  };
+  AKSI['agenda-tambah'] = function () { formAgenda(''); };
+  AKSI['agenda-ubah'] = function (t) { formAgenda(t.dataset.id); };
+  async function formAgenda(id) {
+    var sek = await daftarSekolah();
+    var g = {};
+    if (id) { var list = S.cache.agenda || await api('agenda.daftar', {}); g = list.filter(function (x) { return x.id === id; })[0] || (await api('agenda.daftar', {})).filter(function (x) { return x.id === id; })[0] || {}; }
+    S.agendaId = id;
+    var jenis = Object.keys(S.opsi.jenisAgenda).map(function (k2) { return { v: k2, l: S.opsi.jenisAgenda[k2] }; });
+    modalForm(id ? 'Ubah agenda' : 'Tambah agenda', 'agenda',
+      '<div class="form-grid dua">' + bidang('Tanggal', '<input class="masukan" type="date" name="tanggal" value="' + h(g.tanggal || S.hari_ini) + '">') +
+      bidang('Jenis kegiatan', '<select class="pilihan" name="jenis">' + opsiHtml(jenis, g.jenis || 'skrining') + '</select>') +
+      bidang('Kegiatan', '<input class="masukan" name="judul" value="' + h(g.judul || '') + '" placeholder="Contoh: Skrining kelas 1">', 'penuh') +
+      bidang('Sekolah', '<select class="pilihan" name="sekolah_id">' + opsiHtml(sek.map(function (s) { return { v: s.id, l: s.nama }; }), g.sekolah_id || '', 'Semua sekolah') + '</select>') +
+      bidang('Kelas', '<select class="pilihan" name="kelas">' + opsiHtml(['1', '2', '3', '4', '5', '6'].map(function (x) { return { v: x, l: 'Kelas ' + x }; }), g.kelas || '', 'Semua kelas') + '</select>') +
+      bidang('Catatan', '<textarea class="masukan" name="catatan">' + h(g.catatan || '') + '</textarea>', 'penuh') + '</div>' +
+      '<div class="catatan-info">' + ik('info') + '<span>Agenda sekolah juga tampil pada dashboard dan Jadwal Skrining guru sekolah tersebut.</span></div>',
+      'Simpan', { kakiKiri: id ? '<button type="button" class="tombol bahaya" data-aksi="agenda-hapus" style="margin-right:auto">' + ik('trash') + ' Hapus</button>' : '' });
+  }
+  FORM.agenda = async function (d) { d.id = S.agendaId; await api('agenda.simpan', d); tutupModal(); toast('Agenda disimpan.', 'sukses'); muatHalaman(); };
+  AKSI['agenda-hapus'] = function () {
+    var id = S.agendaId;
+    konfirmasi('Hapus agenda', 'Agenda ini akan dihapus.', 'Hapus', async function () { await api('agenda.hapus', { id: id }); toast('Agenda dihapus.', 'sukses'); muatHalaman(); }, true);
+  };
+
+  // =====================================================================
+  // PETUGAS — Data Anak
+  // =====================================================================
+  HAL['petugas:anak'] = async function (k, p) {
+    var opsiStatus = Object.keys(S.opsi.status).filter(function (x) { return x !== 'perlu_konfirmasi'; }).map(function (x) { return { v: x, l: S.opsi.status[x] }; });
+    var sek = await daftarSekolah();
+    k.innerHTML = '<div class="kepala"><div><h2>Daftar anak terdaftar</h2><p>Kelola profil anak dan koordinasi tindak lanjut layanan.</p></div><button class="tombol ujung" data-aksi="anak-tambah">' + ik('plus') + ' Tambah anak</button></div>' +
+      '<div class="baris" style="margin-bottom:12px;font-size:16px;font-weight:700;color:var(--navy)" id="anak-ringkas"></div>' +
+      '<div class="saring"><div class="cari">' + ik('search') + '<input class="masukan" placeholder="Cari kode atau nama anak" data-ketik="anak-cari" value="' + h(p.q || '') + '"></div>' +
+      '<select class="pilihan" name="sekolah" data-ubah="anak-saring">' + opsiHtml(sek.map(function (s) { return { v: s.id, l: s.nama }; }), p.sekolah, 'Semua sekolah') + '</select>' +
+      '<select class="pilihan" name="kelas" data-ubah="anak-saring">' + opsiHtml(['1', '2', '3', '4', '5', '6'].map(function (x) { return { v: x, l: 'Kelas ' + x }; }), p.kelas, 'Semua kelas') + '</select>' +
+      '<select class="pilihan" name="status" data-ubah="anak-saring">' + opsiHtml(opsiStatus, p.status, 'Semua status') + '</select></div>' +
+      '<div class="panel"><div class="panel-kepala"><h3>' + ik('clipboard') + ' Data anak</h3></div><div id="tabel-anak">' + memuatHtml() + '</div></div>';
+    await TABEL.anak();
+  };
+  TABEL.anak = async function () {
+    var p = S.param;
+    var d = await api('anak.daftar', { q: p.q, sekolah: p.sekolah, kelas: p.kelas, status: p.status, hal: p.hal, per: 10 });
+    if (S.hal !== 'anak') return;
+    isi('anak-ringkas', ik('users', '', 'width:24px;height:24px;color:var(--teal)') + ' ' + d.jumlah_anak + ' <span style="font-weight:600;font-size:14px">anak terdaftar di ' + d.jumlah_sekolah + ' sekolah</span>');
+    isi('tabel-anak', d.rows.length ? '<div class="tabel-bungkus"><table class="tabel"><thead><tr><th>Kode / Nama anak</th><th>Sekolah / Kelas</th><th>Skrining terakhir</th><th>Status layanan</th><th>Aksi</th></tr></thead><tbody>' +
+      d.rows.map(function (r) { return '<tr><td><span class="tebal">' + h(r.id) + '</span> / ' + h(r.nama) + '</td><td>' + h(r.sekolah) + ' / Kelas ' + h(r.kelas) + '</td><td>' + (r.skrining_terakhir ? tglID(r.skrining_terakhir) : '<span class="redup">Belum tercatat</span>') + '</td><td>' + lencana(r.status) + '</td><td><button class="tombol garis kecil" ' + navAttr('anak_detail', { id: r.id }) + '>Lihat detail</button></td></tr>'; }).join('') +
+      '</tbody></table></div>' + pager(d, 'anak') : kosongHtml('Tidak ada anak yang sesuai pencarian.'));
+  };
+  KETIK['anak-cari'] = tunda(function (t) { S.param.q = t.value; S.param.hal = 1; TABEL.anak(); }, 300);
+  UBAH['anak-saring'] = function (t) { S.param[t.name] = t.value; S.param.hal = 1; TABEL.anak(); };
+
+  AKSI['anak-tambah'] = function () { formAnak(null); };
+  AKSI['anak-ubah'] = function (t) { formAnak(t.dataset.id); };
+  async function formAnak(id) {
+    var hasil = await Promise.all([daftarSekolah(), api('ortu.pilihan'), id ? api('anak.detail', { id: id }) : api('anak.saran_id')]);
+    var sek = hasil[0], ortu = hasil[1], a = id ? hasil[2].anak : { id: hasil[2].id };
+    S.formAnakBaru = !id;
+    modalForm(id ? 'Ubah data anak' : 'Tambah anak', 'anak',
+      (!id ? '<div class="catatan-info kuning">' + ik('alert') + '<span>Sebelum menambah, cari dulu di Data Anak apakah anak sudah terdaftar untuk menghindari pencatatan ganda.</span></div>' : '') +
+      '<div class="form-grid dua">' +
+      bidang('Kode anak', '<input class="masukan" name="id" value="' + h(a.id || '') + '"' + (id ? ' readonly' : '') + '>', '', id ? '' : 'Kode otomatis; boleh diubah sesuai kode sekolah.') +
+      bidang('Nama anak', '<input class="masukan" name="nama" value="' + h(a.nama || '') + '">') +
+      bidang('Tanggal lahir', '<input class="masukan" type="date" name="tgl_lahir" max="' + S.hari_ini + '" value="' + h(a.tgl_lahir || '') + '">') +
+      bidang('Jenis kelamin', '<select class="pilihan" name="jk">' + opsiHtml(['Laki-laki', 'Perempuan'], a.jk || '', 'Pilih') + '</select>') +
+      bidang('Sekolah', '<select class="pilihan" name="sekolah_id">' + opsiHtml(sek.map(function (s) { return { v: s.id, l: s.nama }; }), a.sekolah_id || '', 'Pilih sekolah') + '</select>') +
+      bidang('Kelas', '<select class="pilihan" name="kelas">' + opsiHtml(['1', '2', '3', '4', '5', '6'].map(function (x) { return { v: x, l: 'Kelas ' + x }; }), a.kelas || '', 'Pilih kelas') + '</select>') +
+      bidang('Akun orang tua / wali', '<select class="pilihan" name="ortu_id">' + opsiHtml(ortu.map(function (o) { return { v: o.id, l: o.nama + ' (' + o.username + ')' }; }), a.ortu_id || '', '— Belum terhubung —') + '</select>', 'penuh', 'Akun orang tua dibuat melalui menu akun › Kelola pengguna.') +
+      bidang('Catatan', '<textarea class="masukan" name="catatan">' + h(a.catatan || '') + '</textarea>', 'penuh') + '</div><div id="ganda-slot"></div>', 'Simpan');
+  }
+  FORM.anak = async function (d) {
+    d.baru = S.formAnakBaru;
+    try {
+      var r = await api('anak.simpan', d);
+      tutupModal(); toast('Data anak disimpan.', 'sukses'); S.cache.anakPilihan = null;
+      buka('anak_detail', { id: r.id });
+    } catch (e) {
+      if (/data ganda/.test(e.message)) isi('ganda-slot', '<label class="cek"><input type="checkbox" name="abaikan_ganda"> Saya sudah memeriksa; ini anak yang berbeda.</label>');
+      throw e;
+    }
+  };
+
+  HAL['petugas:anak_detail'] = async function (k, p, no) {
+    var d = await api('anak.detail', { id: p.id });
+    if (!aktif(no)) return;
+    var a = d.anak;
+    k.innerHTML = '<button class="tombol polos" ' + navAttr('anak') + ' style="margin-bottom:6px">' + ik('back') + ' Data Anak</button>' +
+      '<div class="kepala"><div><h2>' + h(a.id) + ' / ' + h(a.nama) + '</h2><p>' + h(a.sekolah) + ' • Kelas ' + h(a.kelas) + '</p></div><span>' + lencana(d.status) + '</span>' +
+      '<div class="ujung baris"><button class="tombol garis" data-aksi="anak-ubah" data-id="' + h(a.id) + '">' + ik('edit') + ' Ubah data</button>' +
+      '<button class="tombol garis" ' + navAttr('pertumbuhan', { anak_id: a.id }) + '>' + ik('chart') + ' Pertumbuhan</button>' +
+      (d.bisa_dirujuk ? '<button class="tombol garis" data-aksi="rujukan-buat" data-anak="' + h(a.id) + '">' + ik('arrows') + ' Buat rujukan</button>' : '') +
+      (d.ortu ? '<button class="tombol garis" data-aksi="hubungi" data-tujuan="ortu" data-anak="' + h(a.id) + '">' + ik('chat') + ' Hubungi orang tua</button>' : '') +
+      '<button class="tombol" ' + navAttr('skrining', { anak_id: a.id }) + '>' + ik('plus') + ' Tambah skrining</button></div></div>' +
+      '<div class="grid g2"><div class="panel"><div class="panel-kepala"><h3>' + ik('user') + ' Profil anak</h3></div><div class="panel-isi">' +
+      rincian([['Kode', a.id], ['Nama', a.nama], ['Sekolah / Kelas', a.sekolah + ' / Kelas ' + a.kelas], ['Tanggal lahir', tglID(a.tgl_lahir, true)], ['Usia', a.usia], ['Jenis kelamin', a.jk],
+        ['Orang tua / wali', d.ortu ? h(d.ortu.nama) + ' <span class="redup">(' + h(d.ortu.username) + ')</span>' : '<span class="redup">Belum terhubung dengan akun orang tua</span>', true],
+        ['Pemantauan berikutnya', a.jadwal_ukur ? tglID(a.jadwal_ukur, true) : 'Belum dijadwalkan'], ['Catatan', a.catatan]]) + '</div></div>' +
+      '<div class="panel"><div class="panel-kepala"><h3>' + ik('arrows') + ' Riwayat rujukan</h3></div>' +
+      (d.rujukan.length ? '<table class="tabel"><thead><tr><th>No.</th><th>Layanan</th><th>Rencana</th><th>Status</th><th></th></tr></thead><tbody>' + d.rujukan.map(function (r) {
+        return '<tr><td class="tebal">' + h(r.id) + '</td><td>' + h(r.layanan) + '</td><td>' + tglID(r.rencana_kunjungan) + '</td><td>' + lencana(r.status) + '</td><td><button class="tombol garis kecil" ' + navAttr('rujukan', { id: r.id }) + '>Lihat detail</button></td></tr>';
+      }).join('') + '</tbody></table>' : kosongHtml('Belum ada rujukan.')) + '</div></div>' +
+      '<div class="panel"><div class="panel-kepala"><h3>' + ik('clipboard') + ' Riwayat skrining</h3></div>' +
+      (d.skrining.length ? '<div class="tabel-bungkus"><table class="tabel"><thead><tr><th>Tanggal</th><th>Temuan</th><th>Status</th><th>Keputusan</th><th></th></tr></thead><tbody>' + d.skrining.map(function (s) {
+        var aksi = s.status === 'perlu_verifikasi' ? '<button class="tombol kecil" data-aksi="verifikasi-skrining" data-id="' + h(s.id) + '">Verifikasi</button>' : s.status === 'draf' ? '<button class="tombol garis kecil" ' + navAttr('skrining', { skrining_id: s.id }) + '>Lanjutkan</button>' : '';
+        return '<tr><td>' + tglID(s.tanggal) + '</td><td>' + (s.status === 'draf' ? '<span class="redup">Draf belum lengkap</span>' : s.temuan.length ? h(s.temuan.join(', ')) : 'Tidak ada temuan') + '</td><td>' + lencana(s.status) + '</td><td>' + (s.perlu_rujukan === 'ya' ? 'Perlu rujukan' : s.perlu_rujukan === 'tidak' ? 'Tidak perlu rujukan' : '-') + '</td><td>' + aksi + '</td></tr>';
+      }).join('') + '</tbody></table></div>' : kosongHtml('Belum ada skrining.')) + '</div>' +
+      '<div class="grid g2"><div class="panel"><div class="panel-kepala"><h3>' + ik('ruler') + ' Riwayat pengukuran</h3></div>' +
+      (d.pengukuran.length ? '<div class="tabel-bungkus"><table class="tabel"><thead><tr><th>Tanggal</th><th>Usia</th><th>TB</th><th>BB</th><th>Penilaian</th></tr></thead><tbody>' + d.pengukuran.map(function (u) {
+        return '<tr><td>' + tglID(u.tanggal) + '</td><td>' + h(u.usia) + '</td><td>' + angka(u.tb, 'cm') + '</td><td>' + angka(u.bb, 'kg') + '</td><td>' + (u.status === 'terverifikasi' ? h(u.tbu + ' • ' + u.imtu) : lencana('menunggu_verifikasi')) + '</td></tr>';
+      }).join('') + '</tbody></table></div>' : kosongHtml('Belum ada pengukuran.')) + '</div>' +
+      '<div class="panel"><div class="panel-kepala"><h3>' + ik('file') + ' Catatan tindak lanjut</h3></div><div class="panel-isi">' +
+      (d.tindak_lanjut.length ? '<div class="daftar-agenda">' + d.tindak_lanjut.map(function (t) { return '<div class="item"><span class="titik"></span><div><div>' + h(t.catatan) + '</div><div class="kecil redup">' + tglID(t.tanggal) + ' • ' + h(t.jenis) + (t.ref_id ? ' ' + h(t.ref_id) : '') + '</div></div></div>'; }).join('') + '</div>' : kosongHtml('Belum ada catatan.')) +
+      '</div></div></div>';
+  };
+
+  // =====================================================================
+  // PETUGAS — Skrining
+  // =====================================================================
+  async function anakPilihan() { if (!S.cache.anakPilihan) S.cache.anakPilihan = await api('anak.pilihan'); return S.cache.anakPilihan; }
+  function pilihAnakHtml(list, nilai, nama) {
+    return '<input class="masukan" list="dl-anak" data-ubah="' + (nama || 'pilih-anak') + '" placeholder="Ketik kode atau nama anak" value="' + h(nilai ? (function () { var a = list.filter(function (x) { return x.id === nilai; })[0]; return a ? a.id + ' / ' + a.nama : ''; })() : '') + '">' +
+      '<datalist id="dl-anak">' + list.map(function (a) { return '<option value="' + h(a.id + ' / ' + a.nama) + '">' + h(a.sekolah + ' • Kelas ' + a.kelas) + '</option>'; }).join('') + '</datalist>';
+  }
+  function cariAnakDariTeks(list, v) { var kode = String(v || '').split('/')[0].trim().toUpperCase(); return list.filter(function (a) { return a.id === kode; })[0] || null; }
+
+  HAL['petugas:skrining'] = async function (k, p, no) {
+    var res = await Promise.all([anakPilihan(), p.skrining_id ? api('skrining.detail', { id: p.skrining_id }) : null, api('skrining.daftar', {})]);
+    if (!aktif(no)) return;
+    var list = res[0], draf = res[1] ? res[1].skrining : null, semua = res[2];
+    var anakId = draf ? draf.anak_id : (p.anak_id || '');
+    var a = anakId ? list.filter(function (x) { return x.id === anakId; })[0] : null;
+    S.skAnak = a || null;
+    S.skriningId = draf ? draf.id : '';
+    function radio(nama, label) {
+      var v = draf ? draf[nama] : '';
+      return '<div class="radio-baris"><span>' + h(label) + '</span><label><input type="radio" name="' + nama + '" value="Ya"' + (v === 'Ya' ? ' checked' : '') + '> Ya</label><label><input type="radio" name="' + nama + '" value="Tidak"' + (v === 'Tidak' ? ' checked' : '') + '> Tidak</label></div>';
+    }
+    var perlu = semua.filter(function (s) { return s.status === 'perlu_verifikasi'; }), drafList = semua.filter(function (s) { return s.status === 'draf'; });
+    k.innerHTML = '<div class="kepala"><div><h2>Skrining kesehatan anak</h2><p>Catat hasil pemeriksaan gigi dan pengukuran pertumbuhan.</p></div>' + (draf ? '<span class="ujung">' + lencana('draf', 'Melanjutkan draf') + '</span>' : '') + '</div>' +
+      '<form data-form="skrining" data-ubah="skrining-hasil" data-ketik="skrining-hasil" novalidate><div class="galat-form" hidden style="margin-bottom:12px"></div>' +
+      '<input type="hidden" name="anak_id" value="' + h(anakId) + '">' +
+      '<div class="panel"><div class="panel-kepala"><h3>' + ik('user') + ' Identitas anak</h3></div><div class="panel-isi"><div class="form-grid">' +
+      bidang('Pilih anak', pilihAnakHtml(list, anakId, 'skrining-anak')) +
+      bidang('Sekolah / Kelas', '<input class="masukan" id="sk-sekolah" readonly value="' + h(a ? a.sekolah + ' / Kelas ' + a.kelas : '') + '">') +
+      bidang('Tanggal skrining', '<input class="masukan" type="date" name="tanggal" max="' + S.hari_ini + '" value="' + h(draf ? draf.tanggal : S.hari_ini) + '">') +
+      bidang('Tanggal lahir', '<input class="masukan" id="sk-lahir" readonly value="' + h(a ? tglID(a.tgl_lahir, true) : '') + '">') +
+      bidang('Jenis kelamin', '<input class="masukan" id="sk-jk" readonly value="' + h(a ? a.jk : '') + '">') +
+      bidang('Petugas', '<input class="masukan" readonly value="' + h(S.user.nama) + '">') +
+      '</div><p class="kecil redup" style="margin:8px 0 0">Pastikan tanggal lahir, jenis kelamin, sekolah, dan kelas sudah benar. Perbaiki melalui <a href="#" data-aksi="skrining-ubah-anak">Data Anak</a> bila perlu.</p></div></div>' +
+      '<div class="grid g2" style="margin-top:16px"><div class="panel"><div class="panel-kepala"><h3>' + ik('tooth') + ' Skrining gigi dan mulut</h3></div><div class="panel-isi">' +
+      radio('nyeri', 'Keluhan nyeri gigi') + radio('berlubang', 'Gigi tampak berlubang') + radio('gusi', 'Gusi bengkak atau berdarah') + radio('sulit_makan', 'Sulit makan karena masalah gigi') +
+      '<div style="margin-top:10px">' + bidang('Catatan temuan', '<textarea class="masukan" name="catatan" placeholder="Tuliskan hasil pengamatan…">' + h(draf ? draf.catatan : '') + '</textarea>') + '</div>' +
+      '<div class="catatan-info" style="margin-top:10px">' + ik('info') + '<span>Jangan memilih "Tidak" apabila suatu temuan belum diperiksa; gunakan Simpan draf. Temuan skrining memerlukan verifikasi Petugas UKS.</span></div></div></div>' +
+      '<div class="panel"><div class="panel-kepala"><h3>' + ik('ruler') + ' Pengukuran pertumbuhan</h3></div><div class="panel-isi"><div class="form-grid dua">' +
+      bidang('Tinggi badan (cm)', '<input class="masukan" name="tb" inputmode="decimal" placeholder="Masukkan hasil ukur" value="' + h(draf ? draf.draf_tb : '') + '">') +
+      bidang('Berat badan (kg)', '<input class="masukan" name="bb" inputmode="decimal" placeholder="Masukkan hasil ukur" value="' + h(draf ? draf.draf_bb : '') + '">') +
+      bidang('Tanggal pengukuran', '<input class="masukan" type="date" name="tgl_ukur" max="' + S.hari_ini + '" value="' + h(draf && draf.draf_tgl_ukur ? draf.draf_tgl_ukur : S.hari_ini) + '">') +
+      bidang('IMT (otomatis)', '<input class="masukan" id="sk-imt" readonly>') +
+      bidang('Catatan pengukuran', '<textarea class="masukan" name="catatan_ukur" placeholder="Tuliskan catatan bila diperlukan…">' + h(draf ? draf.draf_catatan_ukur : '') + '</textarea>', 'penuh') +
+      '</div><div class="catatan-info" style="margin-top:10px">' + ik('info') + '<span>Isi tinggi dan berat badan hasil ukur. Z-score TB/U dan IMT/U dihitung otomatis dari usia dan jenis kelamin, lalu diverifikasi Petugas UKS di menu Pertumbuhan.</span></div></div></div></div>' +
+      '<div class="panel" style="margin-top:16px"><div class="panel-isi baris" style="align-items:flex-start"><span class="tebal" style="color:var(--navy)">' + ik('clipboard') + ' Hasil skrining</span><span class="kecil" id="sk-hasil" style="flex:1"></span></div></div>' +
+      '<div class="baris" style="margin-top:14px"><span class="kecil redup">Rujukan dibuat setelah verifikasi Petugas UKS.</span><div class="ujung baris">' +
+      (draf ? '<button type="button" class="tombol bahaya" data-aksi="skrining-hapus-draf">' + ik('trash') + ' Hapus draf</button>' : '') +
+      '<button type="button" class="tombol garis" data-aksi="skrining-draf">' + ik('file') + ' Simpan draf</button><button type="submit" class="tombol">' + ik('check') + ' Simpan skrining</button></div></div></form>' +
+      '<div class="grid g2" style="margin-top:22px"><div class="panel"><div class="panel-kepala"><h3>' + ik('file') + ' Menunggu verifikasi</h3><span class="lencana l-biru ujung">' + perlu.length + '</span></div>' +
+      (perlu.length ? '<table class="tabel"><tbody>' + perlu.map(function (s) { return '<tr><td><div class="tebal">' + h(s.anak_id) + ' / ' + h(s.nama) + '</div><div class="kecil redup">' + tglID(s.tanggal) + ' • ' + h(s.sekolah) + ' • ' + (s.temuan.length ? h(s.temuan.join(', ')) : 'Tidak ada temuan') + '</div></td><td style="text-align:right"><button class="tombol kecil" data-aksi="verifikasi-skrining" data-id="' + h(s.id) + '">Verifikasi</button></td></tr>'; }).join('') + '</tbody></table>' : kosongHtml('Tidak ada skrining yang menunggu verifikasi.')) + '</div>' +
+      '<div class="panel"><div class="panel-kepala"><h3>' + ik('file') + ' Draf tersimpan</h3><span class="lencana l-abu ujung">' + drafList.length + '</span></div>' +
+      (drafList.length ? '<table class="tabel"><tbody>' + drafList.map(function (s) { return '<tr><td><div class="tebal">' + h(s.anak_id) + ' / ' + h(s.nama) + '</div><div class="kecil redup">' + tglID(s.tanggal) + ' • ' + h(s.sekolah) + '</div></td><td style="text-align:right"><button class="tombol garis kecil" ' + navAttr('skrining', { skrining_id: s.id }) + '>Lanjutkan</button></td></tr>'; }).join('') + '</tbody></table>' : kosongHtml('Tidak ada draf.')) + '</div></div>';
+    perbaruiHasilSkrining();
+  };
+  UBAH['skrining-anak'] = async function (t) {
+    var list = await anakPilihan(), a = cariAnakDariTeks(list, t.value), f = t.form;
+    f.anak_id.value = a ? a.id : '';
+    S.skAnak = a;
+    perbaruiHasilSkrining();
+    el('sk-sekolah').value = a ? a.sekolah + ' / Kelas ' + a.kelas : '';
+    el('sk-lahir').value = a ? tglID(a.tgl_lahir, true) : '';
+    el('sk-jk').value = a ? a.jk : '';
+    if (!a && t.value) toast('Anak tidak ditemukan. Pilih dari daftar atau tambahkan di Data Anak.', 'galat');
+  };
+  UBAH['skrining-hasil'] = function (t) { if (t.dataset && t.dataset.ubah === 'skrining-anak') return; perbaruiHasilSkrining(); };
+  KETIK['skrining-hasil'] = function () { perbaruiHasilSkrining(); };
+  function perbaruiHasilSkrining() {
+    var f = document.querySelector('form[data-form="skrining"]'); if (!f) return;
+    var d = dataForm(f), kunci = ['nyeri', 'berlubang', 'gusi', 'sulit_makan'], label = S.opsi.temuan;
+    var belum = kunci.filter(function (x) { return !d[x]; }), ya = kunci.filter(function (x) { return d[x] === 'Ya'; });
+    var i = imt(d.tb, d.bb);
+    if (el('sk-imt')) el('sk-imt').value = i ? i.replace('.', ',') + ' kg/m²' : '';
+    var t = belum.length ? 'Belum dinilai. Lengkapi ' + belum.length + ' jawaban skrining gigi dan verifikasi temuan terlebih dahulu.'
+      : ya.length ? 'Ada temuan: ' + ya.map(function (x) { return label[x]; }).join(', ') + '. Perlu verifikasi Petugas UKS sebelum menentukan rujukan.'
+        : 'Tidak ada temuan gigi. Hasil tetap diverifikasi Petugas UKS.';
+    var n = nilaiOtomatis(S.skAnak, d.tgl_ukur || d.tanggal, d.tb, d.bb);
+    isi('sk-hasil', '<div>Gigi: ' + h(t) + '</div>' + (n ? '<div>Pertumbuhan: ' + htmlNilaiOtomatis(n, true) + '</div>' : ''));
+  }
+  function simpanSkrining(d, final) {
+    d.id = S.skriningId; d.final = final;
+    if (!d.anak_id) return Promise.reject(new Error('Pilih anak yang akan diperiksa.'));
+    return api('skrining.simpan', d).then(function (r) {
+      if (!final) { toast('Draf skrining disimpan.', 'sukses'); buka('skrining', { skrining_id: r.id }); return; }
+      S.skriningId = '';
+      modalInfo('Skrining tersimpan', '<div class="catatan-info hijau">' + ik('check') + '<span>Skrining ' + h(d.anak_id) + ' tersimpan dengan status <b>Perlu verifikasi</b>.' + (r.pengukuran_id ? ' Hasil ukur tercatat di Pertumbuhan dan menunggu verifikasi.' : '') + '</span></div>' +
+        '<p style="margin:0">Temuan: ' + (r.temuan.length ? h(r.temuan.join(', ')) : 'tidak ada') + '.</p>',
+        '<button class="tombol garis" ' + navAttr('skrining') + '>Skrining anak lain</button><button class="tombol" data-aksi="verifikasi-skrining" data-id="' + h(r.id) + '">Verifikasi sekarang</button>');
+      muatHalamanDiam();
+    });
+  }
+  function muatHalamanDiam() { var m = el('modal-akar').innerHTML; muatHalaman(); el('modal-akar').innerHTML = m; }
+  FORM.skrining = function (d) { return simpanSkrining(d, true); };
+  AKSI['skrining-draf'] = function (t) {
+    var f = t.closest('form'), g = f.querySelector('.galat-form');
+    g.hidden = true;
+    simpanSkrining(dataForm(f), false).catch(function (e) { g.textContent = e.message; g.hidden = false; window.scrollTo(0, 0); });
+  };
+  AKSI['skrining-hapus-draf'] = function () {
+    var id = S.skriningId;
+    konfirmasi('Hapus draf', 'Draf skrining ini akan dihapus.', 'Hapus', async function () { await api('skrining.hapus_draf', { id: id }); toast('Draf dihapus.', 'sukses'); buka('skrining'); }, true);
+  };
+  AKSI['skrining-ubah-anak'] = function () {
+    var f = document.querySelector('form[data-form="skrining"]');
+    if (f && f.anak_id.value) formAnak(f.anak_id.value); else buka('anak');
+  };
+
+  // Verifikasi skrining
+  AKSI['verifikasi-skrining'] = function (t) { bukaVerifikasiSkrining(t.dataset.id); };
+  async function bukaVerifikasiSkrining(id) {
+    var d = await api('skrining.detail', { id: id }), s = d.skrining;
+    S.verifId = id;
+    var baris = ['nyeri', 'berlubang', 'gusi', 'sulit_makan'].map(function (x) { return [S.opsi.temuan[x], s[x] === 'Ya' ? '<b style="color:var(--merah-t)">Ya</b>' : 'Tidak', true]; });
+    modalForm('Verifikasi skrining ' + (d.anak ? d.anak.id : ''), 'verifikasi-skrining',
+      rincian([['Anak', d.anak ? d.anak.id + ' / ' + d.anak.nama : '-'], ['Sekolah / Kelas', d.anak ? d.anak.sekolah + ' / Kelas ' + d.anak.kelas : '-'], ['Tanggal skrining', tglID(s.tanggal, true)], ['Pencatat', d.petugas]].concat(baris).concat([['Catatan temuan', s.catatan]])) +
+      (d.pengukuran && d.pengukuran.status === 'menunggu_verifikasi' ? '<div class="catatan-info">' + ik('info') + '<span>Hasil ukur (' + angka(d.pengukuran.tb, 'cm') + ', ' + angka(d.pengukuran.bb, 'kg') + ') diverifikasi terpisah di menu Pertumbuhan.</span></div>' : '') +
+      '<div class="bidang"><span class="lbl">Keputusan</span><label class="cek"><input type="radio" name="perlu_rujukan" value="ya"> Perlu rujukan pemeriksaan gigi</label><label class="cek"><input type="radio" name="perlu_rujukan" value="tidak"> Tidak perlu rujukan</label></div>' +
+      bidang('Catatan verifikasi', '<textarea class="masukan" name="catatan" placeholder="Contoh: perlu pemeriksaan gigi di Puskesmas."></textarea>'), 'Simpan verifikasi');
+  }
+  FORM['verifikasi-skrining'] = async function (d) {
+    if (!d.perlu_rujukan) throw new Error('Pilih keputusan verifikasi.');
+    d.id = S.verifId;
+    var r = await api('skrining.verifikasi', d);
+    if (r.perlu_rujukan === 'ya') {
+      modalInfo('Skrining terverifikasi', '<div class="catatan-info hijau">' + ik('check') + '<span>Temuan ' + h(r.anak_id) + ' terverifikasi dan dinyatakan perlu rujukan.</span></div>', '<button class="tombol" data-aksi="rujukan-buat" data-dasar="' + h(r.id) + '">' + ik('arrows') + ' Buat rujukan sekarang</button>');
+    } else { tutupModal(); toast('Skrining terverifikasi.', 'sukses'); }
+    S.cache.dasbor = null;
+    if (['skrining', 'dashboard', 'anak_detail'].indexOf(S.hal) >= 0) muatHalamanDiam();
+  };
+
+  // =====================================================================
+  // PETUGAS — Rujukan
+  // =====================================================================
+  HAL['petugas:rujukan'] = async function (k, p) {
+    k.innerHTML = '<div class="kepala"><div><h2>Kelola rujukan anak</h2><p>Pantau kunjungan dan hasil pelayanan di fasilitas kesehatan.</p></div><button class="tombol ujung" data-aksi="rujukan-buat">' + ik('plus') + ' Buat rujukan</button></div>' +
+      '<div class="grid g3" id="ruj-kartu"></div>' +
+      '<div class="saring" style="margin-top:16px"><div class="cari">' + ik('search') + '<input class="masukan" placeholder="Cari kode anak atau nomor rujukan" data-ketik="ruj-cari" value="' + h(p.q || '') + '"></div>' +
+      '<select class="pilihan" name="layanan" data-ubah="ruj-saring">' + opsiHtml(['Pemeriksaan gigi', 'Pemeriksaan pertumbuhan'], p.layanan, 'Semua layanan') + '</select>' +
+      '<select class="pilihan" name="status" data-ubah="ruj-saring">' + opsiHtml(Object.keys(S.opsi.statusRujukan).map(function (x) { return { v: x, l: S.opsi.statusRujukan[x] }; }), p.status, 'Semua status') + '</select></div>' +
+      '<div class="panel"><div class="panel-kepala"><h3>Daftar rujukan</h3></div><div id="tabel-ruj">' + memuatHtml() + '</div></div>' +
+      '<div class="panel" id="ruj-ringkas"></div>';
+    await TABEL.ruj();
+  };
+  TABEL.ruj = async function () {
+    var p = S.param;
+    var d = await api('rujukan.daftar', { q: p.q, layanan: p.layanan, status: p.status, hal: p.hal, per: 8 });
+    if (S.hal !== 'rujukan') return;
+    var c = d.kartu;
+    isi('ruj-kartu', kartuAngka('file', 'w-hijau', 'Total rujukan', c.total) + kartuAngka('calendar', 'w-kuning', 'Menunggu kunjungan', c.menunggu + (c.berkunjung ? ' + ' + c.berkunjung : ''), 'ka-kuning') + kartuAngka('check', 'w-hijau', 'Rujukan selesai', c.selesai, 'ka-hijau'));
+    if (!p.id && d.rows.length) p.id = d.rows[0].id;
+    isi('tabel-ruj', d.rows.length ? '<div class="tabel-bungkus"><table class="tabel"><thead><tr><th>No. rujukan</th><th>Anak / Sekolah</th><th>Layanan</th><th>Fasilitas tujuan</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' +
+      d.rows.map(function (r) { return '<tr class="' + (r.id === p.id ? 'pilih' : '') + '"><td class="tebal">' + h(r.id) + '</td><td>' + h(r.anak_id) + ', ' + h(r.sekolah) + '</td><td>' + h(r.layanan) + '</td><td>' + h(r.fasilitas) + '</td><td>' + lencana(r.status) + '</td><td><button class="tombol garis kecil" data-aksi="ruj-pilih" data-id="' + h(r.id) + '">' + ik('eye') + ' Lihat detail</button></td></tr>'; }).join('') +
+      '</tbody></table></div>' + pager(d, 'ruj') : kosongHtml('Tidak ada rujukan yang sesuai.'));
+    if (p.id) await muatRingkasRujukan(p.id); else isi('ruj-ringkas', '');
+    if (c.berkunjung) { var kk = el('ruj-kartu').children[1]; if (kk) kk.title = c.berkunjung + ' rujukan sudah berkunjung dan menunggu hasil pelayanan'; }
+  };
+  KETIK['ruj-cari'] = tunda(function (t) { S.param.q = t.value; S.param.hal = 1; S.param.id = ''; TABEL.ruj(); }, 300);
+  UBAH['ruj-saring'] = function (t) { S.param[t.name] = t.value; S.param.hal = 1; S.param.id = ''; TABEL.ruj(); };
+  AKSI['ruj-pilih'] = function (t) {
+    S.param.id = t.dataset.id;
+    document.querySelectorAll('#tabel-ruj tr').forEach(function (tr) { tr.classList.toggle('pilih', !!tr.querySelector('[data-id="' + t.dataset.id + '"]')); });
+    muatRingkasRujukan(t.dataset.id).then(function () { el('ruj-ringkas').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
+  };
+  async function muatRingkasRujukan(id) {
+    var r = await api('rujukan.detail', { id: id });
+    S.cache.ruj = r;
+    var aksi = '';
+    if (r.status === 'menunggu_kunjungan') aksi = '<button class="tombol garis" data-aksi="ruj-rencana">' + ik('calendar') + ' Ubah rencana</button>' + (r.ada_ortu ? '<button class="tombol garis" data-aksi="hubungi" data-tujuan="ortu" data-anak="' + h(r.anak.id) + '">' + ik('chat') + ' Hubungi orang tua</button>' : '') + '<button class="tombol" data-aksi="ruj-kunjungan">' + ik('calendar') + ' Catat kunjungan</button>';
+    else if (r.status === 'sudah_berkunjung') aksi = '<button class="tombol" data-aksi="ruj-tindak">' + ik('check') + ' Catat tindak lanjut</button>';
+    isi('ruj-ringkas', '<div class="panel-kepala"><h3>Ringkasan rujukan ' + h(r.id) + '</h3><span class="ujung">' + lencana(r.status) + '</span></div><div class="panel-isi">' +
+      '<div class="grid g2"><div class="baris" style="align-items:flex-start"><span class="avatar w-hijau">' + ik('clipboard') + '</span><div>' +
+      '<div class="tebal">Anak ' + h(r.anak.id) + ' / ' + h(r.anak.sekolah) + '</div><div class="kecil">Tujuan: ' + h(r.fasilitas) + '<br>Rencana kunjungan: ' + tglID(r.rencana_kunjungan, true) + '<br>Layanan: ' + h(r.layanan) + '</div>' +
+      (r.status === 'menunggu_kunjungan' ? '<div style="margin-top:6px">' + lencanaKonfirmasi(r.konfirmasi) : '<div>') + (r.kendala && r.status === 'menunggu_kunjungan' ? '<div class="kecil" style="margin-top:4px;color:var(--merah-t)">Kendala: ' + h(r.kendala) + '</div>' : '') + '</div></div></div>' +
+      '<div>' + langkahRujukan(r.status) + '</div></div>' +
+      '<div class="kecil" style="margin-top:10px"><b>Alasan rujukan:</b> ' + h(r.alasan) + '</div>' +
+      (r.tgl_kunjungan ? '<div class="kecil"><b>Kunjungan:</b> ' + tglID(r.tgl_kunjungan, true) + (r.catatan_kunjungan ? ' — ' + h(r.catatan_kunjungan) : '') + '</div>' : '') +
+      (r.hasil_pelayanan ? '<div class="kecil"><b>Hasil pelayanan:</b> ' + h(r.hasil_pelayanan) + '</div><div class="kecil"><b>Rencana berikutnya:</b> ' + h(r.rencana_lanjut || '-') + '</div>' : '') +
+      (r.catatan && r.catatan.length ? '<div style="margin-top:10px"><div class="tebal kecil">Catatan koordinasi</div>' + r.catatan.map(function (c) { return '<div class="kecil">• ' + tglID(c.tanggal) + ': ' + h(c.catatan) + '</div>'; }).join('') + '</div>' : '') +
+      '<div class="baris" style="margin-top:14px"><button class="tombol polos kecil" data-aksi="ruj-catatan">' + ik('edit') + ' Tambah catatan koordinasi</button><div class="ujung baris">' + aksi + '</div></div>' +
+      '<p class="kecil redup" style="margin:10px 0 0">Konfirmasi kunjungan dan catat hasil layanan untuk memperbarui status rujukan. Jika anak belum berkunjung, hubungi orang tua untuk mengetahui kendala.</p></div>');
+  }
+  AKSI['ruj-rencana'] = function () {
+    var r = S.cache.ruj;
+    modalForm('Ubah rencana kunjungan ' + r.id, 'ruj-rencana',
+      bidang('Fasilitas tujuan', '<input class="masukan" name="fasilitas" value="' + h(r.fasilitas) + '">') +
+      bidang('Rencana kunjungan', '<input class="masukan" type="date" name="rencana_kunjungan" min="' + S.hari_ini + '" value="' + h(r.rencana_kunjungan) + '">', '', 'Mengubah tanggal akan mengembalikan status konfirmasi orang tua menjadi belum dikonfirmasi.') +
+      '<label class="cek"><input type="checkbox" name="kirim_ortu"' + (r.ada_ortu ? ' checked' : ' disabled') + '> Sampaikan pembaruan kepada orang tua melalui Komunikasi' + (r.ada_ortu ? '' : ' (anak belum terhubung dengan akun orang tua)') + '</label>', 'Simpan');
+  };
+  FORM['ruj-rencana'] = async function (d) { d.id = S.cache.ruj.id; await api('rujukan.ubah_rencana', d); tutupModal(); toast('Rencana kunjungan diperbarui.', 'sukses'); TABEL.ruj(); };
+  AKSI['ruj-kunjungan'] = function () {
+    var r = S.cache.ruj;
+    modalForm('Catat kunjungan ' + r.id, 'ruj-kunjungan',
+      '<div class="catatan-info kuning">' + ik('info') + '<span>Catat kunjungan setelah kehadiran anak di ' + h(r.fasilitas) + ' dipastikan. Konfirmasi rencana dari orang tua belum berarti kunjungan terlaksana.</span></div>' +
+      bidang('Tanggal kunjungan', '<input class="masukan" type="date" name="tgl_kunjungan" max="' + S.hari_ini + '" value="' + S.hari_ini + '">') +
+      bidang('Catatan', '<textarea class="masukan" name="catatan" placeholder="Contoh: anak hadir didampingi orang tua."></textarea>'), 'Simpan kunjungan');
+  };
+  FORM['ruj-kunjungan'] = async function (d) { d.id = S.cache.ruj.id; await api('rujukan.catat_kunjungan', d); tutupModal(); toast('Kunjungan dicatat.', 'sukses'); TABEL.ruj(); };
+  AKSI['ruj-tindak'] = function () {
+    var r = S.cache.ruj;
+    modalForm('Catat tindak lanjut ' + r.id, 'ruj-tindak',
+      bidang('Hasil pelayanan', '<textarea class="masukan" name="hasil_pelayanan" placeholder="Hasil pelayanan berdasarkan informasi dari fasilitas kesehatan.">' + h(r.hasil_pelayanan || '') + '</textarea>') +
+      bidang('Rencana berikutnya', '<textarea class="masukan" name="rencana_lanjut" placeholder="Contoh: kontrol ulang, edukasi, atau pemantauan berkala.">' + h(r.rencana_lanjut || '') + '</textarea>') +
+      '<label class="cek"><input type="checkbox" name="selesai" checked> Tandai rujukan selesai</label>' +
+      '<div class="catatan-info">' + ik('info') + '<span>Status Selesai digunakan setelah hasil pelayanan dan tindak lanjut yang diperlukan telah tercatat.</span></div>', 'Simpan');
+  };
+  FORM['ruj-tindak'] = async function (d) { d.id = S.cache.ruj.id; var r = await api('rujukan.catat_tindak_lanjut', d); tutupModal(); toast(r.status === 'selesai' ? 'Rujukan selesai.' : 'Tindak lanjut dicatat.', 'sukses'); TABEL.ruj(); };
+  AKSI['ruj-catatan'] = function () {
+    modalForm('Catatan koordinasi ' + S.cache.ruj.id, 'ruj-catatan', bidang('Catatan', '<textarea class="masukan" name="catatan" placeholder="Contoh: orang tua dihubungi, kunjungan dijadwalkan ulang."></textarea>'), 'Simpan');
+  };
+  FORM['ruj-catatan'] = async function (d) { d.id = S.cache.ruj.id; await api('rujukan.catatan', d); tutupModal(); toast('Catatan disimpan.', 'sukses'); muatRingkasRujukan(S.cache.ruj.id); };
+
+  AKSI['rujukan-buat'] = async function (t) {
+    var kand = await api('rujukan.kandidat');
+    var pilihDasar = t.dataset.dasar || '';
+    if (!pilihDasar && t.dataset.anak) { var x = kand.filter(function (k2) { return k2.anak.id === t.dataset.anak; })[0]; if (x) pilihDasar = x.dasar_id; }
+    if (!kand.length) {
+      modalInfo('Buat rujukan', '<div class="catatan-info">' + ik('info') + '<span>Belum ada anak yang memerlukan rujukan. Rujukan dibuat setelah temuan skrining atau hasil ukur diverifikasi Petugas UKS dan dinyatakan perlu rujukan.</span></div>', '<button class="tombol garis" ' + navAttr('skrining') + '>Buka Skrining</button>');
+      return;
+    }
+    S.kandidat = kand;
+    var awal = kand.filter(function (k2) { return k2.dasar_id === pilihDasar; })[0] || kand[0];
+    modalForm('Buat rujukan', 'rujukan-buat',
+      bidang('Anak dan catatan dasar', '<select class="pilihan" name="dasar_id" data-ubah="ruj-dasar">' + opsiHtml(kand.map(function (k2) { return { v: k2.dasar_id, l: k2.anak.id + ' / ' + k2.anak.nama + ' — ' + k2.layanan + ' (' + tglID(k2.tanggal) + ')' }; }), awal.dasar_id) + '</select>', '', 'Hanya anak dengan temuan terverifikasi yang perlu rujukan.') +
+      '<div class="form-grid dua">' + bidang('Fasilitas tujuan', '<input class="masukan" name="fasilitas" value="Puskesmas" list="dl-fasilitas"><datalist id="dl-fasilitas"><option value="Puskesmas"><option value="Puskesmas Pembantu"><option value="Rumah Sakit"></datalist>') +
+      bidang('Rencana kunjungan', '<input class="masukan" type="date" name="rencana_kunjungan" min="' + S.hari_ini + '" value="' + tambahHari(S.hari_ini, 3) + '">') + '</div>' +
+      bidang('Alasan rujukan', '<textarea class="masukan" name="alasan" id="ruj-alasan">' + h(awal.alasan) + '</textarea>') +
+      '<label class="cek" id="ruj-kirim"><input type="checkbox" name="kirim_ortu"' + (awal.ada_ortu ? ' checked' : ' disabled') + '> Sampaikan informasi rujukan kepada orang tua melalui Komunikasi' + (awal.ada_ortu ? '' : ' (anak belum terhubung dengan akun orang tua)') + '</label>', 'Buat rujukan');
+  };
+  UBAH['ruj-dasar'] = function (t) {
+    var k2 = S.kandidat.filter(function (x) { return x.dasar_id === t.value; })[0]; if (!k2) return;
+    el('ruj-alasan').value = k2.alasan;
+    isi('ruj-kirim', '<input type="checkbox" name="kirim_ortu"' + (k2.ada_ortu ? ' checked' : ' disabled') + '> Sampaikan informasi rujukan kepada orang tua melalui Komunikasi' + (k2.ada_ortu ? '' : ' (anak belum terhubung dengan akun orang tua)'));
+  };
+  FORM['rujukan-buat'] = async function (d) {
+    var r = await api('rujukan.buat', d);
+    tutupModal(); toast('Rujukan ' + r.id + ' dibuat' + (r.terkirim ? ' dan informasi dikirim ke orang tua.' : '.'), 'sukses');
+    buka('rujukan', { id: r.id });
+  };
+
+  // =====================================================================
+  // Pertumbuhan (Petugas UKS dan Orang Tua)
+  // =====================================================================
+  function grafik(riwayat, kolom, label, warna) {
+    var pts = riwayat.slice().reverse().filter(function (r) { return r[kolom]; });
+    if (pts.length < 2) return '';
+    var W = 300, H = 120, P = 26, ys = pts.map(function (r) { return Number(r[kolom]); });
+    var min = Math.min.apply(null, ys), max = Math.max.apply(null, ys); if (max - min < 1) { max += 1; min -= 1; }
+    var x0 = Date.parse(pts[0].tanggal), x1 = Date.parse(pts[pts.length - 1].tanggal) || x0 + 1;
+    function X(t) { return P + (W - 2 * P) * ((Date.parse(t) - x0) / ((x1 - x0) || 1)); }
+    function Y(v) { return H - P + 6 - (H - 2 * P) * ((v - min) / (max - min)); }
+    var d = pts.map(function (r, i) { return (i ? 'L' : 'M') + X(r.tanggal).toFixed(1) + ' ' + Y(Number(r[kolom])).toFixed(1); }).join(' ');
+    return '<div><div class="kecil tebal" style="margin-bottom:4px">' + h(label) + '</div><svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;max-width:340px;background:#fbfdfc;border:1px solid #e3efeb;border-radius:10px">' +
+      '<path d="' + d + '" fill="none" stroke="' + warna + '" stroke-width="2.5"/>' +
+      pts.map(function (r) { var v = Number(r[kolom]); return '<circle cx="' + X(r.tanggal).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="4" fill="#fff" stroke="' + warna + '" stroke-width="2"/><text x="' + X(r.tanggal).toFixed(1) + '" y="' + (Y(v) - 9).toFixed(1) + '" font-size="10" text-anchor="middle" fill="#33475b">' + String(r[kolom]).replace('.', ',') + '</text><text x="' + X(r.tanggal).toFixed(1) + '" y="' + (H - 4) + '" font-size="9" text-anchor="middle" fill="#7a8a99">' + tglID(r.tanggal).replace(/ \d{4}$/, '') + '</text>'; }).join('') +
+      '</svg></div>';
+  }
+  function htmlPertumbuhan(d, petugas) {
+    var t = d.terakhir;
+    var riwayat = d.riwayat.length ? '<div class="tabel-bungkus"><table class="tabel"><thead><tr><th>Tanggal</th><th>Usia saat ukur</th><th>Tinggi badan</th><th>Berat badan</th><th>IMT</th><th>Penilaian</th><th>Petugas</th></tr></thead><tbody>' +
+      d.riwayat.map(function (r) {
+        return '<tr><td>' + tglID(r.tanggal) + '</td><td>' + h(r.usia) + '</td><td>' + angka(r.tb, 'cm') + '</td><td>' + angka(r.bb, 'kg') + '</td><td>' + angka(r.imt) + '</td><td>' +
+          (r.tbu ? '<span class="kecil">TB/U: <b>' + h(r.tbu) + '</b>' + (r.z_tbu ? ' (z ' + zID(r.z_tbu) + ')' : '') + '<br>IMT/U: <b>' + h(r.imtu) + '</b>' + (r.z_imtu ? ' (z ' + zID(r.z_imtu) + ')' : '') + '</span>' : '') +
+          (r.status === 'terverifikasi' ? '' : '<div>' + lencana('menunggu_verifikasi') + '</div>') + '</td><td>' + h(r.petugas) + '</td></tr>';
+      }).join('') + '</tbody></table></div>' : kosongHtml('Belum ada pengukuran.');
+    var nilai = '';
+    if (!t) nilai = '<p class="redup">Belum ada hasil ukur.</p>';
+    else if (t.status === 'menunggu_verifikasi') nilai = lencana('menunggu_verifikasi') +
+      (petugas && t.tbu ? rincian([['TB/U (otomatis)', t.tbu + (t.z_tbu ? ' • z ' + zID(t.z_tbu) : '')], ['IMT/U (otomatis)', t.imtu + (t.z_imtu ? ' • z ' + zID(t.z_imtu) : '')]]).replace('<dl', '<dl style="margin-top:10px"') : '') +
+      '<p class="kecil redup" style="margin:6px 0 0">Hasil ukur tersimpan. Penilaian belum dikonfirmasi Petugas UKS.</p>' +
+      (petugas ? '<button class="tombol" style="margin-top:10px" data-aksi="ukur-verifikasi" data-id="' + h(t.id) + '">' + ik('check') + ' Verifikasi dan nilai</button>' : '');
+    else nilai = lencana('terverifikasi', 'Terverifikasi') + rincian([['TB/U', t.tbu + (t.z_tbu ? ' • z ' + zID(t.z_tbu) : '')], ['IMT/U', t.imtu + (t.z_imtu ? ' • z ' + zID(t.z_imtu) : '')], ['Keputusan', t.perlu_rujukan === 'ya' ? 'Perlu rujukan pemeriksaan pertumbuhan' : 'Pemantauan berkala'], ['Catatan', t.catatan_penilaian]]).replace('<dl', '<dl style="margin-top:10px"') +
+      (petugas && t.perlu_rujukan === 'ya' ? '<button class="tombol garis" style="margin-top:10px" data-aksi="rujukan-buat" data-dasar="' + h(t.id) + '">' + ik('arrows') + ' Buat rujukan</button>' : '');
+    return '<div class="grid g3" style="margin-top:16px">' +
+      kartuAngka('ruler', 'w-hijau', 'Tinggi badan terakhir', t ? angka(t.tb, 'cm') : '-') +
+      kartuAngka('chart', 'w-biru', 'Berat badan terakhir', t ? angka(t.bb, 'kg') : '-') +
+      kartuAngka('calendar', 'w-hijau', 'Pengukuran terakhir', t ? tglID(t.tanggal) : '-') + '</div>' +
+      '<div class="panel"><div class="panel-kepala"><h3>' + ik('file') + ' Riwayat pengukuran</h3></div>' + riwayat +
+      (d.riwayat.length >= 2 ? '<div class="panel-isi grid g2">' + grafik(d.riwayat, 'tb', 'Tinggi badan (cm)', '#0f9d84') + grafik(d.riwayat, 'bb', 'Berat badan (kg)', '#e07b00') + '</div>' : '') + '</div>' +
+      '<div class="grid g2"><div class="panel"><div class="panel-kepala"><h3>Penilaian pertumbuhan</h3></div><div class="panel-isi">' + nilai + '</div></div>' +
+      '<div class="panel"><div class="panel-kepala"><h3>Rencana pemantauan</h3></div><div class="panel-isi"><div class="baris">' + ik('calendar', '', 'width:30px;height:30px;color:var(--teal)') + '<div><div class="kecil">Pengukuran berikutnya</div><div class="tebal" style="font-size:18px;color:var(--navy)">' + (d.jadwal_ukur ? tglID(d.jadwal_ukur, true) : 'Belum dijadwalkan') + '</div></div></div>' +
+      (petugas ? (d.tindak_lanjut.length ? '<div style="margin-top:10px"><div class="tebal kecil">Catatan</div>' + d.tindak_lanjut.slice(0, 4).map(function (x) { return '<div class="kecil">• ' + tglID(x.tanggal) + ': ' + h(x.catatan) + '</div>'; }).join('') + '</div>' : '<p class="kecil redup">Jadwal menyesuaikan anjuran tenaga kesehatan.</p>') +
+        '<div class="baris" style="margin-top:12px"><button class="tombol garis" data-aksi="ukur-jadwal">' + ik('calendar') + ' Atur jadwal</button><button class="tombol" data-aksi="ukur-tindak">' + ik('edit') + ' Catat tindak lanjut</button></div>'
+        : '<p class="kecil redup">Ikuti jadwal pemeriksaan ulang sesuai anjuran Petugas UKS.</p>') + '</div></div></div>' +
+      '<p class="catatan-kaki">' + h(SUMBER_Z) + '</p>';
+  }
+  HAL['petugas:pertumbuhan'] = async function (k, p, no) {
+    var list = await anakPilihan();
+    if (!aktif(no)) return;
+    var a = p.anak_id ? list.filter(function (x) { return x.id === p.anak_id; })[0] : null;
+    k.innerHTML = '<div class="kepala"><div><h2>Pemantauan pertumbuhan anak</h2><p>Catat pengukuran dan pantau jadwal pemeriksaan ulang.</p></div><button class="tombol ujung" data-aksi="ukur-tambah"' + (a ? '' : ' disabled') + '>' + ik('plus') + ' Tambah pengukuran</button></div>' +
+      '<div class="panel"><div class="panel-isi"><div class="form-grid" style="grid-template-columns:1.3fr 1fr 1fr 1fr">' +
+      bidang('Pilih anak', pilihAnakHtml(list, p.anak_id, 'ukur-anak')) +
+      bidang('Sekolah / Kelas', '<input class="masukan" readonly value="' + h(a ? a.sekolah + ' / Kelas ' + a.kelas : '') + '">') +
+      bidang('Jenis kelamin', '<input class="masukan" readonly value="' + h(a ? a.jk : '') + '">') +
+      bidang('Tanggal lahir', '<input class="masukan" readonly value="' + h(a ? tglID(a.tgl_lahir, true) : '') + '">') + '</div></div></div><div id="ukur-isi">' + memuatHtml() + '</div>';
+    if (!a) {
+      var ag = await api('agenda.hari_ini');
+      var menunggu = ag.filter(function (x) { return x.aksi === 'pertumbuhan'; });
+      isi('ukur-isi', '<div class="panel" style="margin-top:16px"><div class="panel-kepala"><h3>' + ik('file') + ' Perlu perhatian</h3></div>' + (menunggu.length ? '<table class="tabel"><tbody>' + menunggu.map(function (m) {
+        return '<tr><td><div class="tebal">' + h(m.anak_id) + '</div><div class="kecil redup">' + h(m.sekolah) + '</div></td><td>' + h(m.judul) + '</td><td style="text-align:right"><button class="tombol garis kecil" ' + navAttr('pertumbuhan', { anak_id: m.anak_id }) + '>Buka</button></td></tr>';
+      }).join('') + '</tbody></table>' : kosongHtml('Pilih anak untuk melihat pemantauan pertumbuhan.')) + '</div>');
+      return;
+    }
+    var d = await api('pertumbuhan.data', { anak_id: a.id });
+    if (!aktif(no)) return;
+    S.cache.ukur = d;
+    isi('ukur-isi', htmlPertumbuhan(d, true));
+  };
+  UBAH['ukur-anak'] = async function (t) {
+    var a = cariAnakDariTeks(await anakPilihan(), t.value);
+    if (a) buka('pertumbuhan', { anak_id: a.id }); else if (t.value) toast('Anak tidak ditemukan.', 'galat');
+  };
+  AKSI['ukur-tambah'] = function () {
+    var a = S.cache.ukur.anak;
+    modalForm('Tambah pengukuran ' + a.id, 'ukur-tambah',
+      '<div class="form-grid dua" data-ketik="ukur-pratinjau" data-ubah="ukur-pratinjau">' + bidang('Tanggal pengukuran', '<input class="masukan" type="date" name="tanggal" max="' + S.hari_ini + '" value="' + S.hari_ini + '">') + '<div></div>' +
+      bidang('Tinggi badan (cm)', '<input class="masukan" name="tb" inputmode="decimal" placeholder="Contoh: 124,5">') +
+      bidang('Berat badan (kg)', '<input class="masukan" name="bb" inputmode="decimal" placeholder="Contoh: 24,0">') +
+      bidang('Catatan', '<textarea class="masukan" name="catatan"></textarea>', 'penuh') + '</div>' +
+      '<div class="catatan-info" id="ukur-pratinjau">' + ik('chart') + '<span>Isi tinggi dan berat badan; z-score dihitung otomatis.</span></div>' +
+      '<div class="catatan-info kuning">' + ik('alert') + '<span>Periksa kembali angka dan satuan sebelum menyimpan.</span></div>', 'Simpan');
+  };
+  function pratinjauUkur(f, anak, tanggal) {
+    var d = dataForm(f), n = nilaiOtomatis(anak, d.tanggal || tanggal, d.tb, d.bb);
+    var e = el('ukur-pratinjau'); if (!e) return;
+    e.innerHTML = ik('chart') + '<span>' + (n ? 'IMT ' + n.imt.replace('.', ',') + ' kg/m² • ' + htmlNilaiOtomatis(n) : 'Isi tinggi dan berat badan; z-score dihitung otomatis.') + '</span>';
+  }
+  KETIK['ukur-pratinjau'] = function (t) { pratinjauUkur(t.closest('form'), S.cache.ukur.anak, S.hari_ini); };
+  UBAH['ukur-pratinjau'] = function (t) { pratinjauUkur(t.closest('form'), S.cache.ukur.anak, S.hari_ini); };
+  FORM['ukur-tambah'] = async function (d) {
+    d.anak_id = S.cache.ukur.anak.id;
+    var r = await api('pengukuran.tambah', d);
+    tutupModal();
+    toast('Pengukuran disimpan' + (r.tbu ? ' (TB/U ' + r.tbu + ', IMT/U ' + r.imtu + ')' : '') + '; menunggu verifikasi.', 'sukses');
+    muatHalaman();
+  };
+  AKSI['ukur-verifikasi'] = function (t) {
+    var d = S.cache.ukur, r = d.riwayat.filter(function (x) { return x.id === t.dataset.id; })[0];
+    S.ukurId = r.id; S.ukurTanggal = r.tanggal;
+    var n = nilaiOtomatis(d.anak, r.tanggal, r.tb, r.bb);
+    var manual = n && !n.dalam_rentang;
+    var saran = n && n.dalam_rentang && (/pendek/i.test(n.tbu) || /buruk|kurang|Obesitas/.test(n.imtu));
+    modalForm('Verifikasi hasil ukur ' + d.anak.id, 'ukur-verifikasi',
+      rincian([['Anak', d.anak.id + ' / ' + d.anak.nama], ['Jenis kelamin', d.anak.jk], ['Tanggal lahir', tglID(d.anak.tgl_lahir, true)], ['Tanggal ukur', tglID(r.tanggal, true) + ' • umur ' + (n ? n.umur_bulan + ' bulan penuh' : '-')]]) +
+      '<div class="form-grid dua" data-ketik="ukur-verif-pratinjau" data-ubah="ukur-verif-pratinjau">' +
+      bidang('Tinggi badan (cm)', '<input class="masukan" name="tb" inputmode="decimal" value="' + h(angka(r.tb)) + '">', '', 'Ubah hanya bila ada salah ketik atau salah satuan.') +
+      bidang('Berat badan (kg)', '<input class="masukan" name="bb" inputmode="decimal" value="' + h(angka(r.bb)) + '">') + '</div>' +
+      '<div class="catatan-info" id="ukur-pratinjau">' + ik('chart') + '<span>' + (n ? 'IMT ' + n.imt.replace('.', ',') + ' kg/m² • ' + htmlNilaiOtomatis(n) : '') + '</span></div>' +
+      (manual ? '<div class="form-grid dua">' + bidang('TB/U (pilih manual)', '<select class="pilihan" name="tbu">' + opsiHtml(S.opsi.tbu, '', 'Pilih') + '</select>') + bidang('IMT/U (pilih manual)', '<select class="pilihan" name="imtu">' + opsiHtml(S.opsi.imtu, '', 'Pilih') + '</select>') + '</div>' : '') +
+      (saran ? '<div class="catatan-info kuning">' + ik('alert') + '<span>Hasil hitung di luar kategori normal/gizi baik. Pertimbangkan rujukan pemeriksaan pertumbuhan.</span></div>' : '') +
+      '<div class="bidang"><span class="lbl">Keputusan Petugas UKS</span><label class="cek"><input type="radio" name="perlu_rujukan" value="tidak"> Pemantauan berkala</label><label class="cek"><input type="radio" name="perlu_rujukan" value="ya"> Perlu rujukan pemeriksaan pertumbuhan</label></div>' +
+      bidang('Catatan penilaian', '<textarea class="masukan" name="catatan"></textarea>') +
+      '<p class="kecil redup" style="margin:0">' + h(SUMBER_Z) + '</p>', 'Konfirmasi penilaian', { lebar: true });
+  };
+  UBAH['ukur-verif-pratinjau'] = KETIK['ukur-verif-pratinjau'] = function (t) { pratinjauUkur(t.closest('form'), S.cache.ukur.anak, S.ukurTanggal); };
+  FORM['ukur-verifikasi'] = async function (d) {
+    if (!d.perlu_rujukan) throw new Error('Pilih keputusan.');
+    d.id = S.ukurId;
+    var r = await api('pengukuran.verifikasi', d);
+    if (r.perlu_rujukan === 'ya') modalInfo('Hasil ukur terverifikasi', '<div class="catatan-info hijau">' + ik('check') + '<span>Penilaian disimpan (TB/U ' + h(r.tbu) + ', IMT/U ' + h(r.imtu) + ') dan anak dinyatakan perlu rujukan.</span></div>', '<button class="tombol" data-aksi="rujukan-buat" data-dasar="' + h(r.id) + '">' + ik('arrows') + ' Buat rujukan sekarang</button>');
+    else { tutupModal(); toast('Penilaian disimpan.', 'sukses'); }
+    muatHalamanDiam();
+  };
+  AKSI['ukur-jadwal'] = function () {
+    var d = S.cache.ukur;
+    modalForm('Atur jadwal pemantauan ' + d.anak.id, 'ukur-jadwal', bidang('Pengukuran berikutnya', '<input class="masukan" type="date" name="tanggal" min="' + S.hari_ini + '" value="' + h(d.jadwal_ukur || tambahHari(S.hari_ini, 90)) + '">', '', 'Sesuaikan dengan anjuran tenaga kesehatan. Jadwal tampil di Agenda hari ini pada tanggalnya.'), 'Simpan');
+  };
+  FORM['ukur-jadwal'] = async function (d) { d.anak_id = S.cache.ukur.anak.id; await api('pertumbuhan.jadwal', d); tutupModal(); toast('Jadwal disimpan.', 'sukses'); muatHalaman(); };
+  AKSI['ukur-tindak'] = function () {
+    modalForm('Catat tindak lanjut pertumbuhan', 'ukur-tindak', bidang('Catatan', '<textarea class="masukan" name="catatan" placeholder="Arahan atau pelayanan berikutnya."></textarea>'), 'Simpan');
+  };
+  FORM['ukur-tindak'] = async function (d) { d.anak_id = S.cache.ukur.anak.id; d.jenis = 'pertumbuhan'; await api('tindaklanjut.tambah', d); tutupModal(); toast('Tindak lanjut dicatat.', 'sukses'); muatHalaman(); };
+
+  // =====================================================================
+  // Edukasi (semua peran)
+  // =====================================================================
+  HAL['*:edukasi'] = async function (k) {
+    S.edu = S.edu || { q: '', kategori: '', sasaran: '', tersimpan: false };
+    var sas = Object.keys(S.opsi.sasaran).filter(function (x) { return x !== 'semua' && x !== 'ortu_guru'; }).map(function (x) { return { v: x, l: S.opsi.sasaran[x] }; });
+    k.innerHTML = '<div class="kepala"><div><h2>Belajar sehat bersama</h2><p>Materi untuk anak, orang tua, dan guru.</p></div>' + (S.user.peran === 'petugas' ? '<button class="tombol ujung" data-aksi="materi-form">' + ik('plus') + ' Tambah materi</button>' : '') + '</div>' +
+      '<div class="saring"><div class="cari">' + ik('search') + '<input class="masukan" placeholder="Cari materi edukasi" data-ketik="edu-cari" value="' + h(S.edu.q) + '"></div><select class="pilihan" data-ubah="edu-sasaran">' + opsiHtml(sas, S.edu.sasaran, 'Semua sasaran') + '</select></div>' +
+      '<div class="tab" id="edu-tab"></div><div id="edu-isi">' + memuatHtml() + '</div>';
+    await muatEdu();
+  };
+  async function muatEdu() {
+    var d = await api('materi.daftar', S.edu);
+    if (S.hal !== 'edukasi') return;
+    var kat = [['', 'Semua materi']].concat(Object.keys(S.opsi.kategori).map(function (x) { return [x, S.opsi.kategori[x]]; }));
+    isi('edu-tab', kat.map(function (x) { return '<button class="' + (S.edu.kategori === x[0] ? 'aktif' : '') + '" data-aksi="edu-tab" data-kat="' + x[0] + '">' + h(x[1]) + '</button>'; }).join(''));
+    var ung = !S.edu.tersimpan && !S.edu.q ? d.materi.filter(function (m) { return m.unggulan; })[0] : null;
+    var lain = d.materi.filter(function (m) { return m !== ung; });
+    isi('edu-isi', (ung ? '<div class="tebal" style="color:var(--navy);margin-bottom:8px">Materi pilihan</div><div class="unggulan"><div class="gbr">' + gambarKategori(ung.kategori, true) + '</div><div class="isi"><span class="chip">' + ik(ung.jenis === 'Video' ? 'video' : 'file') + ' ' + h(ung.jenis) + '</span><h3>' + h(ung.judul) + '</h3><p class="redup" style="margin:0 0 12px">' + h(ung.ringkasan) + '</p><button class="tombol" data-aksi="materi-buka" data-id="' + h(ung.id) + '">Lihat materi</button></div></div>' : '') +
+      (S.edu.tersimpan ? '<div class="tebal" style="color:var(--navy);margin:4px 0 8px">Materi tersimpan</div>' : '') +
+      (lain.length ? '<div class="materi-grid" style="margin-top:14px">' + lain.map(kartuMateri).join('') + '</div>' : kosongHtml(S.edu.tersimpan ? 'Belum ada materi tersimpan.' : 'Tidak ada materi yang sesuai.')) +
+      '<div class="panel" style="margin-top:16px"><div class="panel-isi baris">' + ik('bookmark', '', 'color:var(--teal)') + '<div><div class="tebal">Materi tersimpan (' + d.jumlah_tersimpan + ')</div><div class="kecil redup">Simpan materi agar mudah ditemukan kembali.</div></div><button class="tombol garis ujung" data-aksi="edu-tersimpan">' + (S.edu.tersimpan ? 'Tampilkan semua materi' : 'Lihat tersimpan') + '</button></div></div>' +
+      '<p class="catatan-kaki">Katalog materi edukasi SIRUKA PENTING.</p>');
+  }
+  function kartuMateri(m) {
+    return '<div class="materi"><div class="gbr ' + h(m.kategori) + '">' + gambarKategori(m.kategori) + '<button class="tandai" data-aksi="materi-tandai" data-id="' + h(m.id) + '" title="' + (m.tersimpan ? 'Hapus dari tersimpan' : 'Simpan materi') + '">' + ik('bookmark', '', m.tersimpan ? 'fill:currentColor' : '') + '</button></div>' +
+      '<div class="isi"><h4>' + h(m.judul) + '</h4><div class="baris" style="gap:6px"><span class="chip">' + ik('users') + ' ' + h(S.opsi.sasaran[m.sasaran]) + '</span><span class="chip">' + ik(m.jenis === 'Video' ? 'video' : 'file') + ' ' + h(m.jenis) + '</span></div>' +
+      '<p class="kecil redup" style="margin:0;flex:1">' + h(m.ringkasan) + '</p><button class="tombol garis kecil lebar" data-aksi="materi-buka" data-id="' + h(m.id) + '">Buka materi</button></div></div>';
+  }
+  KETIK['edu-cari'] = tunda(function (t) { S.edu.q = t.value; muatEdu(); }, 300);
+  UBAH['edu-sasaran'] = function (t) { S.edu.sasaran = t.value; muatEdu(); };
+  AKSI['edu-tab'] = function (t) { S.edu.kategori = t.dataset.kat; muatEdu(); };
+  AKSI['edu-tersimpan'] = function () { S.edu.tersimpan = !S.edu.tersimpan; muatEdu(); };
+  AKSI['materi-tandai'] = async function (t) {
+    var r = await api('materi.tandai', { id: t.dataset.id });
+    toast(r.tersimpan ? 'Materi disimpan.' : 'Materi dihapus dari tersimpan.', 'sukses');
+    if (S.hal === 'edukasi') muatEdu();
+    if (el('modal-akar').innerHTML) bukaMateri(t.dataset.id);
+  };
+  AKSI['materi-buka'] = function (t) { bukaMateri(t.dataset.id); };
+  async function bukaMateri(id) {
+    var m = await api('materi.detail', { id: id });
+    S.cache.materi = m;
+    modalInfo(m.judul, '<div class="baris" style="gap:6px"><span class="chip">' + h(S.opsi.kategori[m.kategori]) + '</span><span class="chip">' + h(S.opsi.sasaran[m.sasaran]) + '</span><span class="chip">' + h(m.jenis) + '</span></div>' +
+      '<p style="margin:0" class="tebal">' + h(m.ringkasan) + '</p><div class="isi-materi">' + h(m.isi || 'Isi materi belum ditulis.') + '</div>' +
+      (m.tautan ? '<a class="tombol garis" href="' + h(m.tautan) + '" target="_blank" rel="noopener noreferrer">' + ik(m.jenis === 'Video' ? 'video' : 'share') + ' Buka ' + (m.jenis === 'Video' ? 'video' : 'tautan materi') + '</a>' : (m.jenis === 'Video' ? '<div class="catatan-info kuning">' + ik('info') + '<span>Tautan video belum diisi. Petugas UKS dapat menambahkannya melalui Ubah materi.</span></div>' : '')),
+      (S.user.peran === 'petugas' ? '<button class="tombol bahaya" data-aksi="materi-hapus" style="margin-right:auto">' + ik('trash') + ' Hapus</button><button class="tombol garis" data-aksi="materi-form" data-id="' + h(m.id) + '">' + ik('edit') + ' Ubah</button>' : '') +
+      '<button class="tombol garis" data-aksi="materi-tandai" data-id="' + h(m.id) + '">' + ik('bookmark') + ' ' + (m.tersimpan ? 'Hapus dari tersimpan' : 'Simpan materi') + '</button>', { lebar: true });
+  }
+  AKSI['materi-form'] = function (t) {
+    var m = t.dataset.id && S.cache.materi && S.cache.materi.id === t.dataset.id ? S.cache.materi : {};
+    S.materiId = m.id || '';
+    var o = S.opsi;
+    modalForm(m.id ? 'Ubah materi' : 'Tambah materi', 'materi',
+      bidang('Judul', '<input class="masukan" name="judul" value="' + h(m.judul || '') + '">') +
+      '<div class="form-grid">' + bidang('Kategori', '<select class="pilihan" name="kategori">' + opsiHtml(Object.keys(o.kategori).map(function (x) { return { v: x, l: o.kategori[x] }; }), m.kategori || 'gigi') + '</select>') +
+      bidang('Sasaran', '<select class="pilihan" name="sasaran">' + opsiHtml(Object.keys(o.sasaran).map(function (x) { return { v: x, l: o.sasaran[x] }; }), m.sasaran || 'ortu') + '</select>') +
+      bidang('Jenis', '<select class="pilihan" name="jenis">' + opsiHtml(o.jenisMateri, m.jenis || 'Panduan') + '</select>') + '</div>' +
+      bidang('Ringkasan', '<input class="masukan" name="ringkasan" value="' + h(m.ringkasan || '') + '">') +
+      bidang('Isi materi', '<textarea class="masukan" name="isi" style="min-height:150px">' + h(m.isi || '') + '</textarea>') +
+      bidang('Tautan video atau dokumen (opsional)', '<input class="masukan" name="tautan" placeholder="https://" value="' + h(m.tautan || '') + '">') +
+      '<label class="cek"><input type="checkbox" name="unggulan"' + (m.unggulan === 'ya' ? ' checked' : '') + '> Jadikan materi pilihan</label>', 'Simpan', { lebar: true });
+  };
+  FORM.materi = async function (d) { d.id = S.materiId; await api('materi.simpan', d); tutupModal(); toast('Materi disimpan.', 'sukses'); if (S.hal === 'edukasi') muatEdu(); };
+  AKSI['materi-hapus'] = function () {
+    var id = S.cache.materi.id;
+    konfirmasi('Hapus materi', 'Materi "' + h(S.cache.materi.judul) + '" akan dihapus.', 'Hapus', async function () { await api('materi.hapus', { id: id }); toast('Materi dihapus.', 'sukses'); if (S.hal === 'edukasi') muatEdu(); }, true);
+  };
+
+  // =====================================================================
+  // Komunikasi (semua peran)
+  // =====================================================================
+  HAL['*:komunikasi'] = async function (k, p, no) {
+    var peran = S.user.peran;
+    var judul = peran === 'petugas' ? 'Komunikasi orang tua dan guru' : peran === 'guru' ? 'Komunikasi dengan Petugas UKS dan orang tua' : 'Komunikasi dengan Petugas UKS';
+    var filter = peran === 'petugas' ? [['semua', 'Semua'], ['ortu', 'Orang tua'], ['guru', 'Guru'], ['bersama', 'Bersama']] : [['semua', 'Semua'], ['bersama', 'Bersama']];
+    S.kom = { filter: 'semua', q: '', id: p.id || '', akhir: '' };
+    k.innerHTML = '<div class="kepala"><div><h2>' + judul + '</h2><p>Koordinasi jadwal dan tindak lanjut layanan anak.</p></div><button class="tombol ujung" data-aksi="pesan-baru">' + ik('plus') + ' Pesan baru</button></div>' +
+      '<div class="panel kom' + (p.id ? ' buka-chat' : '') + '" id="kom"><div class="kom-daftar"><div class="atasan"><div class="cari">' + ik('search') + '<input class="masukan" placeholder="Cari percakapan" data-ketik="kom-cari"></div>' +
+      '<div class="tab" style="margin:0" id="kom-filter">' + filter.map(function (f) { return '<button style="min-width:0;padding:5px 7px;white-space:nowrap;font-size:12.5px" class="' + (f[0] === 'semua' ? 'aktif' : '') + '" data-aksi="kom-filter" data-f="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</div></div>' +
+      '<div class="gulir" id="kom-list">' + memuatHtml() + '</div></div><div class="kom-ruang" id="kom-ruang"><div class="kosong" style="margin:auto">Pilih percakapan untuk menampilkan pesan.</div></div></div>' +
+      '<p class="catatan-kaki">Percakapan hanya dapat diakses oleh pihak yang berwenang.' + (peran === 'petugas' ? ' Informasi yang memengaruhi jadwal, status kunjungan, atau tindak lanjut dicatat pada menu layanan terkait setelah diverifikasi.' : '') + '</p>';
+    var list = await muatDaftarKom();
+    if (!aktif(no)) return;
+    if (!S.kom.id && list.length && window.innerWidth > 900) S.kom.id = list[0].id;
+    if (S.kom.id) await bukaPc(S.kom.id, p.draf);
+    mulaiPolling(function () {
+      muatDaftarKom().then(function (l) {
+        var x = l.filter(function (r) { return r.id === S.kom.id; })[0];
+        if (x && (x.belum_dibaca || x.waktu !== S.kom.akhir)) bukaPc(S.kom.id, null, true);
+      }).catch(function () { });
+    }, 15000);
+  };
+  async function muatDaftarKom() {
+    var list = await api('pesan.daftar', { filter: S.kom.filter, q: S.kom.q });
+    if (S.hal !== 'komunikasi') return list;
+    S.kom.list = list;
+    var ikonKat = { ortu: ['users', 'w-hijau'], guru: ['school', 'w-biru'], bersama: ['users', 'w-ungu'], petugas: ['hospital', 'w-hijau'] };
+    isi('kom-list', list.length ? list.map(function (r) {
+      var i = ikonKat[r.kategori] || ikonKat.petugas;
+      return '<div class="kom-item' + (r.id === S.kom.id ? ' aktif' : '') + '" data-aksi="kom-buka" data-id="' + h(r.id) + '"><span class="avatar ' + i[1] + '">' + ik(i[0]) + '</span><div class="t"><div class="baris antara" style="gap:6px;flex-wrap:nowrap"><span class="tebal" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + h(r.judul) + '</span><span class="kecil redup" style="flex:none">' + waktuRingkas(r.waktu) + '</span></div>' +
+        '<div class="kecil redup">' + h(r.sub || '') + '</div><div class="baris antara" style="gap:6px;flex-wrap:nowrap"><span class="ringkas">' + h(r.akhir) + '</span>' + (r.belum_dibaca ? '<span class="bdg">' + r.belum_dibaca + '</span>' : '') + '</div></div></div>';
+    }).join('') : kosongHtml('Belum ada percakapan.'));
+    return list;
+  }
+  KETIK['kom-cari'] = tunda(function (t) { S.kom.q = t.value; muatDaftarKom(); }, 300);
+  AKSI['kom-filter'] = function (t) {
+    S.kom.filter = t.dataset.f;
+    document.querySelectorAll('#kom-filter button').forEach(function (b) { b.classList.toggle('aktif', b === t); });
+    muatDaftarKom();
+  };
+  AKSI['kom-buka'] = function (t) { bukaPc(t.dataset.id); };
+  AKSI['kom-kembali'] = function () { el('kom').classList.remove('buka-chat'); };
+  async function bukaPc(id, draf, diam) {
+    var d = await api('pesan.buka', { id: id });
+    if (S.hal !== 'komunikasi') return;
+    var sebelumnya = S.kom.pc && S.kom.pc.id === id ? S.kom.pc.pesan.length : -1;
+    S.kom.id = id; S.kom.pc = d;
+    S.kom.akhir = d.pesan.length ? d.pesan[d.pesan.length - 1].waktu : '';
+    el('kom').classList.add('buka-chat');
+    document.querySelectorAll('.kom-item').forEach(function (x) { x.classList.toggle('aktif', x.dataset.id === id); if (x.dataset.id === id) { var b = x.querySelector('.bdg'); if (b) b.remove(); } });
+    var ruang = el('kom-ruang');
+    var teksDraf = '';
+    var ta = ruang.querySelector('textarea');
+    if (diam && ta) teksDraf = ta.value;
+    var tglSebelum = '';
+    var pesanHtml = d.pesan.map(function (m) {
+      var t = m.waktu.slice(0, 10), sep = '';
+      if (t !== tglSebelum) { sep = '<div class="pemisah-tgl">' + tglID(t, true) + '</div>'; tglSebelum = t; }
+      return sep + '<div class="gelembung' + (m.saya ? ' saya' : '') + '"><div class="pengirim">' + h(m.saya ? 'Anda' : m.pengirim) + '<span>' + jam(m.waktu) + '</span></div>' + (m.isi ? h(m.isi) : '') +
+        (m.materi ? '<div class="lampiran-materi">' + ik('book', '', 'color:var(--teal)') + '<div style="flex:1"><div class="tebal kecil">' + h(m.materi.judul) + '</div><div class="kecil redup">Materi edukasi • ' + h(m.materi.jenis) + '</div></div><button class="tombol garis kecil" data-aksi="materi-buka" data-id="' + h(m.materi.id) + '">Buka</button></div>' : '') + '</div>';
+    }).join('');
+    var peran = S.user.peran;
+    ruang.innerHTML = '<div class="atasan"><button class="tombol polos kembali-chat" data-aksi="kom-kembali" aria-label="Kembali">' + ik('back') + '</button><span class="avatar w-hijau">' + ik(d.jenis === 'bersama' ? 'users' : 'user') + '</span><div style="flex:1;min-width:0"><div class="tebal">' + h(d.judul) + '</div><div class="kecil redup">' + h(d.sub || '') + '</div></div>' +
+      '<span class="redup" title="Percakapan ' + (d.jenis === 'bersama' ? 'bersama' : 'pribadi') + '">' + ik('info') + '</span></div>' +
+      (d.rujukan ? '<div class="konteks">' + ik('clipboard', '', 'color:var(--teal)') + ' Rujukan ' + h(d.rujukan.id) + ' • ' + h(d.rujukan.layanan) + '<button class="tombol garis kecil ujung" data-aksi="lihat-rujukan" data-id="' + h(d.rujukan.id) + '">Lihat rujukan</button></div>' : d.anak_id ? '<div class="konteks">' + ik('user', '', 'color:var(--teal)') + ' Anak ' + h(d.anak_id) + '</div>' : '') +
+      '<div class="pesan-daftar" id="pesan-daftar">' + (pesanHtml || '<div class="kosong" style="margin:auto">Belum ada pesan. Tulis pesan pertama.</div>') + '</div>' +
+      '<form class="penulis" data-form="kirim-pesan" novalidate><div class="baris" style="gap:8px">' +
+      (peran === 'petugas' && d.rujukan ? '<button type="button" class="tombol garis kecil" data-aksi="kirim-pengingat">' + ik('bell') + ' Kirim pengingat</button>' : '') +
+      (peran !== 'ortu' ? '<button type="button" class="tombol garis kecil" data-aksi="bagikan-materi">' + ik('book') + ' Bagikan materi edukasi</button>' : '') + '</div>' +
+      '<div class="baris" style="flex-wrap:nowrap;gap:8px"><button type="button" class="tombol polos" title="Lampiran dokumen belum tersedia pada prototipe" disabled>' + ik('clip') + '</button>' +
+      '<textarea class="masukan" name="isi" rows="1" placeholder="Tulis pesan…" data-enter-kirim maxlength="2000">' + h(draf || teksDraf || '') + '</textarea><button class="tombol" type="submit">' + ik('send') + ' Kirim</button></div></form>';
+    var pd = el('pesan-daftar');
+    if (!diam || d.pesan.length !== sebelumnya) pd.scrollTop = pd.scrollHeight;
+    perbaruiLencanaPesan();
+  }
+  FORM['kirim-pesan'] = async function (d) {
+    if (!d.isi.trim()) return;
+    await api('pesan.kirim', { percakapan_id: S.kom.id, isi: d.isi });
+    await bukaPc(S.kom.id);
+    muatDaftarKom();
+  };
+  AKSI['kirim-pengingat'] = function () {
+    var r = S.kom.pc.rujukan, ta = document.querySelector('#kom-ruang textarea');
+    ta.value = 'Pengingat: rencana kunjungan anak (' + r.layanan.toLowerCase() + ') ke ' + r.fasilitas + ' pada ' + tglID(r.rencana_kunjungan, true) + '. Mohon konfirmasi kehadiran melalui aplikasi, atau sampaikan bila ada kendala.';
+    ta.focus();
+  };
+  AKSI['lihat-rujukan'] = function (t) { if (S.user.peran === 'petugas') buka('rujukan', { id: t.dataset.id }); else buka('rujukan_anak'); };
+  AKSI['bagikan-materi'] = async function () {
+    var d = await api('materi.daftar', {});
+    modalForm('Bagikan materi edukasi', 'bagikan-materi',
+      '<div class="kolom" style="gap:6px;max-height:320px;overflow:auto">' + d.materi.map(function (m, i) { return '<label class="cek" style="border:1px solid var(--garis);border-radius:9px;padding:8px 10px"><input type="radio" name="materi_id" value="' + h(m.id) + '"' + (i ? '' : ' checked') + '><span><b>' + h(m.judul) + '</b><br><span class="kecil redup">' + h(S.opsi.sasaran[m.sasaran]) + ' • ' + h(m.jenis) + '</span></span></label>'; }).join('') + '</div>' +
+      bidang('Pengantar (opsional)', '<textarea class="masukan" name="isi" placeholder="Contoh: Berikut materi untuk dibaca di rumah."></textarea>'), 'Bagikan');
+  };
+  FORM['bagikan-materi'] = async function (d) { await api('pesan.kirim', { percakapan_id: S.kom.id, isi: d.isi, materi_id: d.materi_id }); tutupModal(); await bukaPc(S.kom.id); muatDaftarKom(); };
+  AKSI['pesan-baru'] = async function () {
+    var d = await api('pesan.tujuan');
+    S.tujuanPesan = d;
+    var anakOps = d.anak.map(function (a) { return { v: a.id, l: a.id + ' / ' + a.nama + ' — ' + a.sekolah + ' • Kelas ' + a.kelas }; });
+    modalForm('Pesan baru', 'pesan-baru',
+      bidang('Penerima', '<select class="pilihan" name="tujuan" data-ubah="pesan-tujuan">' + opsiHtml(d.tujuan.map(function (t) { return { v: t.id, l: t.label }; }), d.tujuan[0].id) + '</select>') +
+      bidang(S.user.peran === 'guru' ? 'Siswa terkait' : 'Anak terkait', '<select class="pilihan" name="anak_id">' + opsiHtml(anakOps, d.anak.length === 1 ? d.anak[0].id : '', '— Pilih —') + '</select>', '', 'Wajib untuk pesan kepada orang tua dan percakapan bersama.') +
+      (d.sekolah.length ? '<div id="pb-sekolah" hidden>' + bidang('Sekolah (bila tidak terkait anak tertentu)', '<select class="pilihan" name="sekolah_id">' + opsiHtml(d.sekolah.map(function (s) { return { v: s.id, l: s.nama }; }), '', '— Pilih —') + '</select>') + '</div>' : '') +
+      bidang('Pesan', '<textarea class="masukan" name="isi" placeholder="Tulis pesan…"></textarea>') +
+      '<div class="catatan-info">' + ik('lock') + '<span>Pastikan penerima dan konteks anak sudah sesuai. Bagikan informasi sesuai kebutuhan dan kewenangan penerima. Pesan pribadi terpisah dari percakapan bersama.</span></div>', 'Kirim');
+  };
+  UBAH['pesan-tujuan'] = function (t) { var s = el('pb-sekolah'); if (s) s.hidden = t.value !== 'guru'; };
+  FORM['pesan-baru'] = async function (d) {
+    var r = await api('pesan.baru', d);
+    tutupModal(); toast('Pesan terkirim.', 'sukses');
+    buka('komunikasi', { id: r.id });
+  };
+
+  // =====================================================================
+  // Laporan (Petugas UKS dan Guru)
+  // =====================================================================
+  HAL['*:laporan'] = async function (k, p, no) {
+    S.lap = S.lap || { periode: 'semua', sekolah: 'semua', jenis: 'ringkasan' };
+    var d = await api('laporan', S.lap);
+    if (!aktif(no)) return;
+    S.cache.lap = d;
+    var guru = S.user.peran === 'guru';
+    var jenis = [{ v: 'ringkasan', l: 'Ringkasan layanan' }, { v: 'gigi', l: 'Skrining gigi' }, { v: 'pertumbuhan', l: 'Pemantauan pertumbuhan' }];
+    var ikonKartu = [['users', 'w-hijau'], ['clipboard', 'w-biru'], ['arrows', 'w-merah'], ['check', 'w-hijau']];
+    k.innerHTML = '<div class="kepala"><div><h2>' + (guru ? 'Laporan sekolah' : 'Laporan layanan kesehatan anak') + '</h2><p>Rekap skrining, rujukan, dan pemantauan pertumbuhan.</p></div></div>' +
+      '<div class="panel"><div class="panel-isi"><div class="form-grid" style="grid-template-columns:1fr 1fr 1fr auto;align-items:end">' +
+      bidang('Periode', '<select class="pilihan" id="lap-periode">' + opsiHtml([{ v: 'semua', l: 'Semua periode' }].concat(d.periode_opsi.map(function (x) { return { v: x, l: bulanID(x) }; })), S.lap.periode) + '</select>') +
+      bidang('Sekolah', guru ? '<input class="masukan" readonly value="' + h(S.user.sekolah) + '">' : '<select class="pilihan" id="lap-sekolah">' + opsiHtml([{ v: 'semua', l: 'Semua sekolah' }].concat(d.sekolah_opsi.map(function (s) { return { v: s.id, l: s.nama }; })), S.lap.sekolah) + '</select>') +
+      bidang('Jenis laporan', '<select class="pilihan" id="lap-jenis">' + opsiHtml(jenis, S.lap.jenis) + '</select>') +
+      '<button class="tombol" data-aksi="lap-tampil">Tampilkan</button></div></div></div>' +
+      '<div class="grid g4" style="margin-top:16px">' + d.kartu.map(function (c, i) { return kartuAngka(ikonKartu[i][0], ikonKartu[i][1], c.label, c.nilai); }).join('') + '</div>' +
+      '<div class="panel"><div class="panel-kepala"><h3>Rekap per sekolah</h3><span class="kecil redup ujung">' + (S.lap.periode === 'semua' ? 'Semua periode' : bulanID(S.lap.periode)) + '</span></div><div class="tabel-bungkus"><table class="tabel"><thead><tr>' +
+      d.kolom.map(function (c, i) { return '<th' + (i ? ' class="angka"' : '') + '>' + h(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      d.baris.map(function (b) { return '<tr>' + b.map(function (c, i) { return '<td' + (i ? ' class="angka"' : ' class="tebal"') + '>' + h(c) + '</td>'; }).join('') + '</tr>'; }).join('') +
+      (d.baris.length > 1 ? '<tr class="total">' + d.total.map(function (c, i) { return '<td' + (i ? ' class="angka"' : '') + '>' + h(c) + '</td>'; }).join('') + '</tr>' : '') + '</tbody></table></div></div>' +
+      '<div class="panel"><div class="panel-isi baris" style="align-items:flex-start">' + ik('info', '', 'width:26px;height:26px;color:var(--teal)') + '<div><div class="tebal">Catatan laporan</div>' + d.catatan.map(function (c) { return '<div class="kecil">' + h(c) + '</div>'; }).join('') + '</div></div></div>' +
+      '<div class="baris" style="margin-top:14px"><span class="kecil redup">Laporan agregat tanpa identitas pribadi anak. Bila ada ketidaksesuaian, perbaiki catatan pada menu sumber lalu tampilkan kembali.</span><div class="ujung baris">' +
+      '<button class="tombol garis" data-aksi="lap-pdf">' + ik('download') + ' Unduh PDF</button><button class="tombol" data-aksi="lap-excel">' + ik('download') + ' Unduh Excel</button></div></div>';
+  };
+  AKSI['lap-tampil'] = function () {
+    S.lap = { periode: el('lap-periode').value, sekolah: el('lap-sekolah') ? el('lap-sekolah').value : 'semua', jenis: el('lap-jenis').value };
+    muatHalaman();
+  };
+  function namaBerkasLaporan(ext) {
+    var d = S.cache.lap;
+    return 'Laporan SIRUKA PENTING ' + ({ ringkasan: 'Ringkasan', gigi: 'Skrining Gigi', pertumbuhan: 'Pertumbuhan' }[d.jenis]) + ' ' + (d.periode === 'semua' ? 'Semua Periode' : d.periode) + '.' + ext;
+  }
+  function unduh(isiBerkas, tipe, nama) {
+    var blob = new Blob([isiBerkas], { type: tipe }), url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = nama; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1000);
+  }
+  AKSI['lap-excel'] = function () {
+    var d = S.cache.lap;
+    var rows = [d.kolom].concat(d.baris).concat(d.baris.length > 1 ? [d.total] : []);
+    var csv = 'sep=;\r\n' + rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(';'); }).join('\r\n');
+    unduh(csv, 'text/csv;charset=utf-8', namaBerkasLaporan('csv'));
+    toast('Berkas CSV untuk Excel diunduh.', 'sukses');
+  };
+  AKSI['lap-pdf'] = function () {
+    var d = S.cache.lap, w = window.open('', '_blank');
+    if (!w) { toast('Jendela cetak diblokir. Izinkan pop-up untuk aplikasi ini.', 'galat'); return; }
+    var sek = d.sekolah === 'semua' ? 'Semua sekolah' : ((d.sekolah_opsi.filter(function (s) { return s.id === d.sekolah; })[0] || {}).nama || S.user.sekolah);
+    var html = '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>' + h(namaBerkasLaporan('pdf')) + '</title><style>body{font-family:Arial,sans-serif;color:#10233b;margin:28px}h1{font-size:20px;margin:0}h2{font-size:14px;font-weight:normal;margin:4px 0 16px;color:#555}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #bbb;padding:6px 8px;font-size:12px}th{background:#e9f6f2;text-align:left}td.n{text-align:right}tr.t td{font-weight:bold;background:#f1f8f6}.k{display:flex;gap:10px;margin:10px 0}.k div{border:1px solid #cde;border-radius:6px;padding:8px 12px;flex:1}.k b{display:block;font-size:20px}small{color:#555}</style></head><body>' +
+      '<h1>SIRUKA PENTING — Laporan ' + h({ ringkasan: 'Ringkasan Layanan', gigi: 'Skrining Gigi', pertumbuhan: 'Pemantauan Pertumbuhan' }[d.jenis]) + '</h1>' +
+      '<h2>Periode: ' + (d.periode === 'semua' ? 'Semua periode' : bulanID(d.periode)) + ' • Sekolah: ' + h(sek) + ' • Dicetak: ' + tglID(d.dibuat, true) + ' • ' + (S.mode === 'simulasi' ? 'DATA SIMULASI' : 'UJI COBA') + '</h2>' +
+      '<div class="k">' + d.kartu.map(function (c) { return '<div>' + h(c.label) + '<b>' + h(c.nilai) + '</b></div>'; }).join('') + '</div>' +
+      '<table><tr>' + d.kolom.map(function (c) { return '<th>' + h(c) + '</th>'; }).join('') + '</tr>' +
+      d.baris.map(function (b) { return '<tr>' + b.map(function (c, i) { return '<td' + (i ? ' class="n"' : '') + '>' + h(c) + '</td>'; }).join('') + '</tr>'; }).join('') +
+      (d.baris.length > 1 ? '<tr class="t">' + d.total.map(function (c, i) { return '<td' + (i ? ' class="n"' : '') + '>' + h(c) + '</td>'; }).join('') + '</tr>' : '') + '</table>' +
+      '<p><b>Catatan laporan</b><br>' + d.catatan.map(h).join('<br>') + '</p><small>Laporan agregat tanpa identitas pribadi anak.</small>' +
+      '<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>';
+    w.document.open(); w.document.write(html); w.document.close();
+  };
+
+  // =====================================================================
+  // PETUGAS — Kelola pengguna
+  // =====================================================================
+  HAL['petugas:pengguna'] = async function (k, p, no) {
+    var d = await api('pengguna.daftar');
+    if (!aktif(no)) return;
+    S.cache.pengguna = d;
+    k.innerHTML = '<div class="kepala"><div><h2>Kelola pengguna</h2><p>Akun Petugas UKS, guru, dan orang tua. Hubungkan akun orang tua dengan anak melalui Data Anak › Ubah data.</p></div><div class="ujung baris"><button class="tombol garis" data-aksi="sekolah-form">' + ik('school') + ' Tambah sekolah</button><button class="tombol" data-aksi="pengguna-form">' + ik('plus') + ' Tambah pengguna</button></div></div>' +
+      '<div class="panel"><div class="panel-kepala"><h3>' + ik('users') + ' Pengguna (' + d.pengguna.length + ')</h3></div><div class="tabel-bungkus"><table class="tabel"><thead><tr><th>Nama</th><th>Nama pengguna</th><th>Peran</th><th>Sekolah / anak terhubung</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' +
+      d.pengguna.map(function (u) {
+        return '<tr><td class="tebal">' + h(u.nama) + '</td><td>' + h(u.username) + '</td><td>' + h(u.peran_label) + '</td><td>' + h(u.peran === 'guru' ? u.sekolah : u.peran === 'ortu' ? (u.anak.join(', ') || '— belum terhubung —') : '-') + '</td><td>' + (u.aktif ? lencana('selesai', 'Aktif') : lencana('belum_skrining', 'Nonaktif')) + '</td>' +
+          '<td class="baris" style="gap:6px;flex-wrap:nowrap"><button class="tombol garis kecil" data-aksi="pengguna-form" data-id="' + h(u.id) + '">Ubah</button><button class="tombol garis kecil" data-aksi="pengguna-reset" data-id="' + h(u.id) + '">Setel ulang sandi</button></td></tr>';
+      }).join('') + '</tbody></table></div></div>' +
+      '<div class="panel"><div class="panel-kepala"><h3>' + ik('school') + ' Sekolah (' + d.sekolah.length + ')</h3></div><table class="tabel"><thead><tr><th>Nama sekolah</th><th>Alamat</th><th></th></tr></thead><tbody>' +
+      d.sekolah.map(function (s) { return '<tr><td class="tebal">' + h(s.nama) + '</td><td>' + h(s.alamat || '-') + '</td><td><button class="tombol garis kecil" data-aksi="sekolah-form" data-id="' + h(s.id) + '">Ubah</button></td></tr>'; }).join('') + '</tbody></table></div>';
+  };
+  AKSI['pengguna-form'] = function (t) {
+    var d = S.cache.pengguna, u = d.pengguna.filter(function (x) { return x.id === t.dataset.id; })[0] || { peran: 'ortu', aktif: true };
+    S.penggunaId = u.id || '';
+    modalForm(u.id ? 'Ubah pengguna' : 'Tambah pengguna', 'pengguna',
+      '<div class="form-grid dua">' + bidang('Nama', '<input class="masukan" name="nama" value="' + h(u.nama || '') + '">') +
+      bidang('Nama pengguna', '<input class="masukan" name="username" value="' + h(u.username || '') + '" autocomplete="off">', '', 'Huruf kecil, angka, titik, atau garis bawah.') +
+      bidang('Peran', '<select class="pilihan" name="peran" data-ubah="pengguna-peran">' + opsiHtml(Object.keys({ petugas: 1, guru: 1, ortu: 1 }).map(function (x) { return { v: x, l: { petugas: 'Petugas UKS', guru: 'Guru / Pembina UKS', ortu: 'Orang Tua / Wali' }[x] }; }), u.peran) + '</select>') +
+      '<div id="pg-sekolah"' + (u.peran === 'guru' ? '' : ' hidden') + '>' + bidang('Sekolah', '<select class="pilihan" name="sekolah_id">' + opsiHtml(d.sekolah.map(function (s) { return { v: s.id, l: s.nama }; }), u.sekolah_id || '', '— Pilih —') + '</select>') + '</div>' +
+      bidang('Telepon (opsional)', '<input class="masukan" name="telepon" value="' + h(u.telepon || '') + '">') +
+      (u.id ? '' : bidang('Kata sandi awal', '<input class="masukan" name="sandi" type="text" autocomplete="off">', '', 'Minimal 6 karakter. Sampaikan kepada pengguna dan minta diganti setelah masuk.')) +
+      '<label class="cek penuh"><input type="checkbox" name="aktif"' + (u.aktif ? ' checked' : '') + '> Akun aktif</label></div>', 'Simpan');
+  };
+  UBAH['pengguna-peran'] = function (t) { el('pg-sekolah').hidden = t.value !== 'guru'; };
+  FORM.pengguna = async function (d) { d.id = S.penggunaId; await api('pengguna.simpan', d); tutupModal(); toast('Pengguna disimpan.', 'sukses'); S.cache.anakPilihan = null; muatHalaman(); };
+  AKSI['pengguna-reset'] = function (t) {
+    var id = t.dataset.id;
+    konfirmasi('Setel ulang kata sandi', 'Kata sandi baru sementara akan dibuat dan sesi pengguna ini diakhiri.', 'Setel ulang', async function () {
+      var r = await api('pengguna.reset', { id: id });
+      modalInfo('Kata sandi sementara', '<p style="margin:0">Sampaikan kata sandi sementara berikut kepada <b>' + h(r.username) + '</b> melalui saluran yang aman, lalu minta pengguna menggantinya setelah masuk.</p><div style="font-size:22px;font-weight:800;letter-spacing:2px;text-align:center;background:#f2fbf8;border-radius:10px;padding:12px">' + h(r.sandi) + '</div>');
+    });
+  };
+  AKSI['sekolah-form'] = function (t) {
+    var s = (S.cache.pengguna.sekolah.filter(function (x) { return x.id === t.dataset.id; })[0]) || {};
+    S.sekolahId = s.id || '';
+    modalForm(s.id ? 'Ubah sekolah' : 'Tambah sekolah', 'sekolah', bidang('Nama sekolah', '<input class="masukan" name="nama" value="' + h(s.nama || '') + '">') + bidang('Alamat (opsional)', '<input class="masukan" name="alamat" value="' + h(s.alamat || '') + '">'), 'Simpan');
+  };
+  FORM.sekolah = async function (d) { d.id = S.sekolahId; await api('sekolah.simpan', d); tutupModal(); toast('Sekolah disimpan.', 'sukses'); S.cache.sekolah = null; muatHalaman(); };
+
+  // =====================================================================
+  // GURU
+  // =====================================================================
+  function statusGuruLencana(st) { return lencana(st); }
+  HAL['guru:dashboard'] = async function (k, p, no) {
+    var d = await api('guru.dashboard');
+    if (!aktif(no)) return;
+    var c = d.kartu;
+    k.innerHTML = '<div class="kepala"><div><h2>Pantau kesehatan siswa di sekolah Anda</h2><p class="tebal" style="color:var(--navy)">' + h(d.sekolah) + '</p></div></div>' +
+      '<div class="grid g4">' + kartuAngka('users', 'w-hijau', 'Siswa terdaftar', c.siswa, '', navAttr('siswa')) + kartuAngka('clipboard', 'w-hijau', 'Sudah skrining', c.skrining, '', navAttr('siswa')) +
+      kartuAngka('calendar', 'w-kuning', 'Menunggu kunjungan', c.menunggu, 'ka-kuning', navAttr('status_rujukan')) + kartuAngka('check', 'w-hijau', 'Rujukan selesai', c.selesai, 'ka-hijau', navAttr('status_rujukan')) + '</div>' +
+      '<div class="baris" style="margin:16px 0"><button class="tombol garis" ' + navAttr('jadwal') + '>' + ik('calendar') + ' Lihat jadwal skrining ' + ik('chevron') + '</button><button class="tombol garis" ' + navAttr('edukasi') + '>' + ik('book') + ' Buka materi edukasi ' + ik('chevron') + '</button></div>' +
+      '<div class="panel"><div class="panel-kepala"><h3>' + ik('users') + ' Siswa yang perlu tindak lanjut</h3></div>' +
+      (d.perlu.length ? '<div class="tabel-bungkus"><table class="tabel"><thead><tr><th>Kode siswa</th><th>Kelas</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' + d.perlu.map(function (r) {
+        return '<tr><td class="tebal">' + h(r.id) + '</td><td>' + h(r.kelas) + '</td><td>' + lencana(r.status) + '</td><td>' + (r.status === 'belum_skrining' ? '<button class="tombol garis kecil" ' + navAttr('jadwal') + '>Lihat jadwal</button>' : '<button class="tombol garis kecil" data-aksi="guru-status" data-id="' + h(r.id) + '">Lihat status</button>') + '</td></tr>';
+      }).join('') + '</tbody></table></div>' : kosongHtml('Tidak ada siswa yang perlu tindak lanjut.')) +
+      (d.perlu_total > d.perlu.length ? '<div class="halaman-nav"><span class="kecil redup">' + d.perlu_total + ' siswa perlu tindak lanjut</span><button class="tombol polos kecil ujung" ' + navAttr('siswa') + '>Lihat semua ' + ik('chevron') + '</button></div>' : '') + '</div>' +
+      '<div class="grid g2"><div class="panel"><div class="panel-kepala"><h3>' + ik('calendar') + ' Agenda UKS</h3></div><div class="panel-isi">' +
+      (d.agenda.length ? '<div class="daftar-agenda">' + d.agenda.map(function (g) { return '<div class="item"><span class="titik"></span><div><span class="tebal">' + tglID(g.tanggal) + '</span> • ' + h(g.judul) + (g.kelas ? ' (kelas ' + h(g.kelas) + ')' : '') + '<div class="kecil redup">' + h(g.jenis_label) + '</div></div></div>'; }).join('') + '</div>' : kosongHtml('Belum ada agenda.')) + '</div></div>' +
+      '<div class="panel"><div class="panel-kepala"><h3>' + ik('hospital') + ' Koordinasi dengan Petugas UKS</h3></div><div class="panel-isi"><p style="margin-top:0">Konfirmasi jadwal dan dukung tindak lanjut siswa.</p><button class="tombol" data-aksi="hubungi" data-tujuan="petugas">' + ik('send') + ' Kirim pesan</button></div></div></div>' +
+      '<div class="catatan-info" style="margin-top:16px">' + ik('info') + '<span>Akses terbatas pada siswa sekolah sendiri sesuai kewenangan. Guru melihat status operasional, bukan catatan klinis rinci, diagnosis, atau data pribadi keluarga, dan tidak dapat mengubah hasil asesmen klinis.' + (S.mode === 'simulasi' ? ' Semua data pada tampilan ini bersifat fiktif.' : '') + '</span></div>';
+  };
+  AKSI['guru-status'] = async function (t) {
+    var d = await api('guru.status_siswa', { id: t.dataset.id });
+    var r0 = d.rujukan[0];
+    modalInfo('Status ' + d.anak.id + ' / ' + d.anak.nama,
+      rincian([['Kelas', d.anak.kelas], ['Status', lencana(d.status), true], ['Skrining terakhir', d.skrining_terakhir ? tglID(d.skrining_terakhir, true) : 'Belum skrining'], ['Hasil skrining', d.skrining_status],
+        ['Jadwal skrining', d.jadwal_skrining ? tglID(d.jadwal_skrining.tanggal, true) + ' — ' + d.jadwal_skrining.judul : '-']]) +
+      (d.rujukan.length ? '<div class="tebal">Rujukan</div>' + d.rujukan.map(function (r) { return '<div class="kartu-kom"><div class="baris antara"><b>' + h(r.id) + '</b>' + lencana(r.status) + '</div><div class="kecil">Tujuan: ' + h(r.fasilitas) + ' • Rencana kunjungan: ' + tglID(r.rencana_kunjungan, true) + '</div><div>' + lencanaKonfirmasi(r.konfirmasi) + '</div></div>'; }).join('') : '') +
+      '<div class="catatan-info">' + ik('info') + '<span>Guru dapat membantu mengingatkan orang tua dan menyampaikan kendala kepada Petugas UKS. Konfirmasi hasil pelayanan tetap dilakukan oleh Petugas UKS.</span></div>',
+      (r0 && r0.status === 'menunggu_kunjungan' ? '<button class="tombol garis" data-aksi="guru-ingatkan" data-anak="' + h(d.anak.id) + '" data-tgl="' + h(r0.rencana_kunjungan) + '" data-fas="' + h(r0.fasilitas) + '">' + ik('bell') + ' Ingatkan orang tua</button>' : '') +
+      '<button class="tombol" data-aksi="hubungi" data-tujuan="petugas" data-anak="' + h(d.anak.id) + '">' + ik('send') + ' Sampaikan ke Petugas UKS</button>');
+  };
+  AKSI['guru-ingatkan'] = function (t) {
+    hubungi({ tujuan: 'ortu', anak_id: t.dataset.anak, draf: 'Yth. Bapak/Ibu orang tua ' + t.dataset.anak + ', kami mengingatkan rencana kunjungan ke ' + t.dataset.fas + ' pada ' + tglID(t.dataset.tgl, true) + '. Mohon konfirmasi kehadiran melalui aplikasi. Terima kasih.' });
+  };
+  HAL['guru:siswa'] = async function (k, p) {
+    var st = ['menunggu_kunjungan', 'perlu_konfirmasi', 'menunggu_hasil', 'perlu_verifikasi', 'perlu_rujukan', 'selesai', 'belum_skrining'].map(function (x) { return { v: x, l: S.opsi.status[x] }; });
+    k.innerHTML = '<div class="kepala"><div><h2>Siswa sekolah</h2><p>' + h(S.user.sekolah) + ' — status layanan kesehatan siswa.</p></div></div>' +
+      '<div class="saring"><div class="cari">' + ik('search') + '<input class="masukan" placeholder="Cari kode atau nama siswa" data-ketik="siswa-cari"></div>' +
+      '<select class="pilihan" name="kelas" data-ubah="siswa-saring">' + opsiHtml(['1', '2', '3', '4', '5', '6'].map(function (x) { return { v: x, l: 'Kelas ' + x }; }), p.kelas, 'Semua kelas') + '</select>' +
+      '<select class="pilihan" name="status" data-ubah="siswa-saring">' + opsiHtml(st, p.status, 'Semua status') + '</select></div>' +
+      '<div class="panel"><div id="tabel-siswa">' + memuatHtml() + '</div></div>';
+    await TABEL.siswa();
+  };
+  TABEL.siswa = async function () {
+    var p = S.param, d = await api('guru.siswa', { q: p.q, kelas: p.kelas, status: p.status, hal: p.hal });
+    if (S.hal !== 'siswa') return;
+    isi('tabel-siswa', d.rows.length ? '<div class="tabel-bungkus"><table class="tabel"><thead><tr><th>Kode siswa</th><th>Nama</th><th>Kelas</th><th>Skrining terakhir</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' +
+      d.rows.map(function (r) { return '<tr><td class="tebal">' + h(r.id) + '</td><td>' + h(r.nama) + '</td><td>' + h(r.kelas) + '</td><td>' + (r.skrining_terakhir ? tglID(r.skrining_terakhir) : '<span class="redup">Belum</span>') + '</td><td>' + lencana(r.status) + '</td><td><button class="tombol garis kecil" data-aksi="guru-status" data-id="' + h(r.id) + '">Lihat status</button></td></tr>'; }).join('') +
+      '</tbody></table></div>' + pager(d, 'siswa') : kosongHtml('Tidak ada siswa yang sesuai.'));
+  };
+  KETIK['siswa-cari'] = tunda(function (t) { S.param.q = t.value; S.param.hal = 1; TABEL.siswa(); }, 300);
+  UBAH['siswa-saring'] = function (t) { S.param[t.name] = t.value; S.param.hal = 1; TABEL.siswa(); };
+  HAL['guru:jadwal'] = async function (k, p, no) {
+    var r = await Promise.all([api('agenda.daftar', { dari: S.hari_ini }), api('guru.belum_skrining'), api('agenda.daftar', { sampai: tambahHari(S.hari_ini, -1) })]);
+    if (!aktif(no)) return;
+    var nanti = r[0], belum = r[1], lalu = r[2].slice(-5).reverse();
+    function tabelAgenda(list) {
+      return '<table class="tabel"><thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Kelas</th><th>Jenis</th></tr></thead><tbody>' + list.map(function (g) { return '<tr><td class="tebal">' + tglID(g.tanggal, true) + '</td><td>' + h(g.judul) + (g.catatan ? '<div class="kecil redup">' + h(g.catatan) + '</div>' : '') + '</td><td>' + (g.kelas ? 'Kelas ' + h(g.kelas) : 'Semua kelas') + '</td><td>' + h(g.jenis_label) + '</td></tr>'; }).join('') + '</tbody></table>';
+    }
+    k.innerHTML = '<div class="kepala"><div><h2>Jadwal skrining dan kegiatan UKS</h2><p>Gunakan jadwal untuk menyiapkan siswa dan mengoordinasikan waktu dengan Petugas UKS dan orang tua.</p></div><button class="tombol ujung" data-aksi="hubungi" data-tujuan="petugas">' + ik('send') + ' Koordinasi dengan Petugas UKS</button></div>' +
+      '<div class="panel"><div class="panel-kepala"><h3>' + ik('calendar') + ' Jadwal mendatang</h3></div>' + (nanti.length ? tabelAgenda(nanti) : kosongHtml('Belum ada jadwal mendatang.')) + '</div>' +
+      '<div class="grid g2"><div class="panel"><div class="panel-kepala"><h3>' + ik('clipboard') + ' Siswa belum skrining</h3></div><div class="panel-isi">' +
+      (belum.length ? belum.map(function (b) { return '<div style="margin-bottom:8px"><span class="tebal">Kelas ' + h(b.kelas) + '</span> <span class="lencana l-abu">' + b.anak.length + ' siswa</span><div class="kecil redup">' + h(b.anak.join(', ')) + '</div></div>'; }).join('') : kosongHtml('Semua siswa sudah diskrining.')) + '</div></div>' +
+      '<div class="panel"><div class="panel-kepala"><h3>' + ik('clock') + ' Kegiatan sebelumnya</h3></div>' + (lalu.length ? tabelAgenda(lalu) : kosongHtml('Belum ada kegiatan sebelumnya.')) + '</div></div>';
+  };
+  HAL['guru:status_rujukan'] = async function (k, p, no) {
+    var d = await api('guru.rujukan', {});
+    if (!aktif(no)) return;
+    k.innerHTML = '<div class="kepala"><div><h2>Status rujukan siswa</h2><p>' + h(S.user.sekolah) + ' — bantu mengingatkan orang tua dan sampaikan kendala kepada Petugas UKS.</p></div></div>' +
+      '<div class="panel">' + (d.length ? '<div class="tabel-bungkus"><table class="tabel"><thead><tr><th>Kode siswa</th><th>Nama</th><th>Kelas</th><th>Tujuan</th><th>Rencana kunjungan</th><th>Konfirmasi orang tua</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' +
+        d.map(function (r) {
+          return '<tr><td class="tebal">' + h(r.anak_id) + '</td><td>' + h(r.nama) + '</td><td>' + h(r.kelas) + '</td><td>' + h(r.fasilitas) + '</td><td>' + tglID(r.rencana_kunjungan) + '</td><td>' + (r.status === 'menunggu_kunjungan' ? lencanaKonfirmasi(r.konfirmasi) : '-') + '</td><td>' + lencana(r.status) + '</td><td>' +
+            (r.status === 'menunggu_kunjungan' ? '<button class="tombol garis kecil" data-aksi="guru-ingatkan" data-anak="' + h(r.anak_id) + '" data-tgl="' + h(r.rencana_kunjungan) + '" data-fas="' + h(r.fasilitas) + '">' + ik('bell') + ' Ingatkan orang tua</button>' : '') + '</td></tr>';
+        }).join('') + '</tbody></table></div>' : kosongHtml('Belum ada rujukan untuk siswa sekolah ini.')) + '</div>' +
+      '<div class="catatan-info" style="margin-top:14px">' + ik('info') + '<span>Konfirmasi hasil pelayanan tetap dilakukan oleh Petugas UKS. Guru melihat status operasional, bukan catatan klinis.</span></div>';
+  };
+
+  // =====================================================================
+  // ORANG TUA
+  // =====================================================================
+  async function anakOrtu() {
+    if (!S.cache.anakOrtu) S.cache.anakOrtu = await api('ortu.anak');
+    if (!S.anakOrtu && S.cache.anakOrtu.length) S.anakOrtu = S.cache.anakOrtu[0].id;
+    return S.cache.anakOrtu;
+  }
+  function pemilihAnak(list) {
+    return '<select class="pilihan" data-ubah="ortu-anak" style="min-width:260px">' + opsiHtml(list.map(function (a) { return { v: a.id, l: a.nama + ' • ' + a.sekolah + ' • Kelas ' + a.kelas }; }), S.anakOrtu) + '</select>';
+  }
+  UBAH['ortu-anak'] = function (t) { S.anakOrtu = t.value; muatHalaman(); };
+  function tanpaAnak(k) { k.innerHTML = '<div class="panel"><div class="kosong">' + ik('info') + ' Belum ada anak yang terhubung dengan akun Anda. Hubungi Petugas UKS untuk menghubungkan data anak.</div></div>'; }
+  HAL['ortu:dashboard'] = async function (k, p, no) {
+    var list = await anakOrtu();
+    if (!list.length) return tanpaAnak(k);
+    var d = await api('ortu.dashboard', { anak_id: S.anakOrtu });
+    if (!aktif(no)) return;
+    var r = d.rujukan, g = d.pertumbuhan;
+    var aksiRuj = '';
+    if (r && r.status === 'menunggu_kunjungan') {
+      aksiRuj = (r.konfirmasi === 'hadir' ? '<div class="catatan-info hijau">' + ik('check') + '<span>Anda sudah mengonfirmasi kesediaan hadir.</span></div>' : '<button class="tombol" data-aksi="ortu-konfirmasi" data-id="' + h(r.id) + '">' + ik('check') + ' Konfirmasi rencana kunjungan</button>') +
+        '<button class="tombol garis" data-aksi="ortu-kendala" data-id="' + h(r.id) + '">' + ik('alert') + ' Laporkan kendala</button>';
+    }
+    k.innerHTML = '<div class="kepala"><div><h2>Dampingi kesehatan anak Anda</h2><p>Pantau layanan dan tindak lanjut anak dalam satu tempat.</p></div></div>' +
+      '<div style="margin-bottom:14px">' + pemilihAnak(d.anak_list) + '</div>' +
+      '<div class="grid g3">' + kartuAngka('clipboard', 'w-hijau', 'Skrining terakhir', d.skrining_terakhir ? tglID(d.skrining_terakhir) : 'Belum ada', '', navAttr('hasil_skrining')) +
+      '<div class="kartu-angka"><div class="ikon w-kuning">' + ik('hospital') + '</div><div><div class="label">Status rujukan</div><div style="margin-top:4px">' + (r ? lencana(r.status) : '<span class="redup">Tidak ada rujukan</span>') + '</div></div></div>' +
+      kartuAngka('calendar', 'w-hijau', 'Jadwal kunjungan', r && r.status === 'menunggu_kunjungan' ? tglID(r.rencana_kunjungan) : '-') + '</div>' +
+      '<div class="panel"><div class="panel-isi"><div class="baris" style="align-items:flex-start"><span class="avatar w-hijau" style="width:56px;height:56px">' + ik('tooth', '', 'width:30px;height:30px') + '</span><div style="flex:1;min-width:220px"><h3 style="color:var(--navy);margin-bottom:6px">Rujukan anak</h3>' +
+      (r ? rincian([['Layanan', r.layanan], ['Tujuan', r.fasilitas], ['Rencana kunjungan', tglID(r.rencana_kunjungan, true)], ['Konfirmasi', lencanaKonfirmasi(r.konfirmasi), true]]) : '<p class="redup" style="margin:0">Tidak ada rujukan. Anak tetap mendapat edukasi dan pemantauan berkala.</p>') + '</div>' +
+      (aksiRuj ? '<div class="kolom" style="min-width:240px">' + aksiRuj + '</div>' : '') + '</div>' +
+      '<div class="catatan-info" style="margin-top:12px">' + ik('info') + '<span>Kehadiran dan hasil layanan diverifikasi Petugas UKS.</span></div></div></div>' +
+      '<div class="grid g2"><div class="panel"><div class="panel-isi baris" style="align-items:flex-start">' + ik('chart', '', 'width:40px;height:40px;color:var(--teal)') + '<div><h3 style="color:var(--navy)">Pemantauan pertumbuhan</h3><div class="kecil">Pengukuran terakhir: ' + (g ? tglID(g.tanggal) : '-') + '</div>' +
+      (g ? '<div style="margin:6px 0">' + (g.status === 'terverifikasi' ? lencana('terverifikasi', 'TB/U: ' + g.tbu) : lencana('menunggu_verifikasi')) + '</div>' : '') + (d.jadwal_ukur ? '<div class="kecil">Pengukuran berikutnya: ' + tglID(d.jadwal_ukur, true) + '</div>' : '') +
+      '<button class="tombol kecil" style="margin-top:8px" ' + navAttr('pertumbuhan') + '>Lihat riwayat</button></div></div></div>' +
+      '<div class="panel"><div class="panel-isi baris" style="align-items:flex-start">' + gambarKategori('gigi') + '<div><h3 style="color:var(--navy)">Edukasi keluarga</h3><div class="kecil">' + h(d.materi ? d.materi.judul : 'Materi kesehatan anak') + '</div>' +
+      '<button class="tombol kecil" style="margin-top:8px" ' + (d.materi ? 'data-aksi="materi-buka" data-id="' + h(d.materi.id) + '"' : navAttr('edukasi')) + '>Buka materi</button></div></div></div></div>' +
+      '<div class="panel"><div class="panel-isi baris">' + ik('chat', '', 'width:34px;height:34px;color:var(--teal)') + '<div><h3 style="color:var(--navy)">Komunikasi dengan Petugas UKS</h3><div class="kecil redup">' + (r && r.status === 'menunggu_kunjungan' && r.konfirmasi !== 'hadir' ? 'Silakan konfirmasi rencana kunjungan anak.' : 'Sampaikan pertanyaan terkait pelayanan anak.') + '</div></div>' +
+      '<div class="ujung baris">' + (d.pesan_baru ? '<span class="lencana l-merah">● ' + d.pesan_baru + ' pesan baru</span>' : '') + '<button class="tombol" ' + (d.percakapan_id ? navAttr('komunikasi', { id: d.percakapan_id }) : 'data-aksi="hubungi" data-tujuan="petugas" data-anak="' + h(d.anak.id) + '"') + '>Buka percakapan</button></div></div></div>' +
+      '<p class="catatan-kaki">Akses hanya untuk anak yang terhubung dengan akun Anda.</p>';
+  };
+  AKSI['ortu-konfirmasi'] = function (t) {
+    var id = t.dataset.id;
+    konfirmasi('Konfirmasi rencana kunjungan', 'Dengan menekan Konfirmasi, Anda menyampaikan kesediaan hadir sesuai rencana kunjungan. Konfirmasi rencana hadir belum berarti kunjungan telah terlaksana; kehadiran dan hasil pelayanan tetap diverifikasi Petugas UKS.', 'Konfirmasi', async function () {
+      await api('ortu.konfirmasi', { rujukan_id: id }); toast('Konfirmasi terkirim ke Petugas UKS.', 'sukses'); muatHalaman();
+    });
+  };
+  AKSI['ortu-kendala'] = function (t) {
+    S.kendalaId = t.dataset.id;
+    modalForm('Laporkan kendala', 'ortu-kendala', bidang('Uraian kendala', '<textarea class="masukan" name="kendala" placeholder="Contoh: tidak dapat hadir pada tanggal tersebut karena bekerja; mohon jadwal hari Sabtu."></textarea>') +
+      '<div class="catatan-info">' + ik('info') + '<span>Kendala dikirim ke Petugas UKS agar dapat dibantu mengoordinasikan langkah berikutnya.</span></div>', 'Kirim');
+  };
+  FORM['ortu-kendala'] = async function (d) { await api('ortu.kendala', { rujukan_id: S.kendalaId, kendala: d.kendala }); tutupModal(); toast('Kendala terkirim ke Petugas UKS.', 'sukses'); muatHalaman(); };
+  HAL['ortu:profil'] = async function (k, p, no) {
+    var list = await anakOrtu();
+    if (!list.length) return tanpaAnak(k);
+    var a = await api('ortu.profil', { anak_id: S.anakOrtu });
+    if (!aktif(no)) return;
+    k.innerHTML = '<div class="kepala"><div><h2>Profil anak</h2><p>Pastikan identitas anak sudah sesuai.</p></div><div class="ujung">' + pemilihAnak(list) + '</div></div>' +
+      '<div class="panel"><div class="panel-kepala"><h3>' + ik('user') + ' ' + h(a.nama) + '</h3></div><div class="panel-isi">' +
+      rincian([['Kode anak', a.id], ['Nama', a.nama], ['Sekolah', a.sekolah], ['Kelas', a.kelas], ['Tanggal lahir', tglID(a.tgl_lahir, true)], ['Usia', a.usia], ['Jenis kelamin', a.jk], ['Orang tua / wali', a.ortu], ['Pengukuran berikutnya', a.jadwal_ukur ? tglID(a.jadwal_ukur, true) : 'Belum dijadwalkan']]) +
+      '<div class="baris" style="margin-top:14px"><span class="kecil redup">Data tidak sesuai?</span><button class="tombol garis kecil" data-aksi="ortu-koreksi">' + ik('edit') + ' Ajukan perbaikan data ke Petugas UKS</button></div></div></div>';
+  };
+  AKSI['ortu-koreksi'] = function () { hubungi({ tujuan: 'petugas', anak_id: S.anakOrtu, draf: 'Mohon perbaikan data anak: ' }); };
+  HAL['ortu:hasil_skrining'] = async function (k, p, no) {
+    var list = await anakOrtu();
+    if (!list.length) return tanpaAnak(k);
+    var d = await api('ortu.skrining', { anak_id: S.anakOrtu });
+    if (!aktif(no)) return;
+    k.innerHTML = '<div class="kepala"><div><h2>Hasil skrining</h2><p>Hasil pemeriksaan gigi dan pengukuran yang sudah diverifikasi Petugas UKS.</p></div><div class="ujung">' + pemilihAnak(list) + '</div></div>' +
+      (d.length ? d.map(function (s) {
+        return '<div class="panel" style="margin-bottom:14px"><div class="panel-kepala"><h3>' + ik('clipboard') + ' Skrining ' + tglID(s.tanggal, true) + '</h3><span class="ujung">' + lencana(s.status === 'terverifikasi' ? 'terverifikasi' : 'menunggu_verifikasi', s.status === 'terverifikasi' ? 'Terverifikasi' : 'Menunggu verifikasi') + '</span></div><div class="panel-isi">' +
+          (s.status === 'terverifikasi' ? rincian([['Temuan gigi', s.temuan.length ? s.temuan.join(', ') : 'Tidak ada temuan'], ['Keputusan', s.perlu_rujukan === 'ya' ? 'Perlu rujukan pemeriksaan gigi' : 'Tidak perlu rujukan'], ['Catatan Petugas UKS', s.catatan_verifikasi],
+            ['Hasil ukur', s.pengukuran ? angka(s.pengukuran.tb, 'cm') + ' / ' + angka(s.pengukuran.bb, 'kg') + (s.pengukuran.status !== 'terverifikasi' ? ' (penilaian menunggu verifikasi)' : '') : '-'],
+            ['Status pertumbuhan', s.pengukuran && s.pengukuran.tbu ? 'TB/U ' + s.pengukuran.tbu + ' • IMT/U ' + s.pengukuran.imtu : '-']])
+            : '<p class="redup" style="margin:0">Hasil skrining sedang diverifikasi Petugas UKS. Hasil akan tampil setelah diverifikasi.</p>') + '</div></div>';
+      }).join('') : '<div class="panel">' + kosongHtml('Belum ada hasil skrining.') + '</div>');
+  };
+  HAL['ortu:rujukan_anak'] = async function (k, p, no) {
+    var list = await anakOrtu();
+    if (!list.length) return tanpaAnak(k);
+    var d = await api('ortu.rujukan', { anak_id: S.anakOrtu });
+    if (!aktif(no)) return;
+    k.innerHTML = '<div class="kepala"><div><h2>Rujukan anak</h2><p>Jenis layanan, fasilitas tujuan, dan rencana kunjungan.</p></div><div class="ujung">' + pemilihAnak(list) + '</div></div>' +
+      (d.length ? d.map(function (r) {
+        return '<div class="panel" style="margin-bottom:14px"><div class="panel-kepala"><h3>' + ik('hospital') + ' Rujukan ' + h(r.id) + '</h3><span class="ujung">' + lencana(r.status) + '</span></div><div class="panel-isi"><div class="grid g2">' +
+          rincian([['Layanan', r.layanan], ['Tujuan', r.fasilitas], ['Rencana kunjungan', tglID(r.rencana_kunjungan, true)], ['Alasan', r.alasan]].concat(r.status === 'menunggu_kunjungan' ? [['Konfirmasi', lencanaKonfirmasi(r.konfirmasi), true]].concat(r.kendala ? [['Kendala', r.kendala]] : []) : [])) +
+          '<div>' + langkahRujukan(r.status) + '</div></div>' +
+          (r.status === 'selesai' ? '<div class="catatan-info hijau" style="margin-top:12px">' + ik('check') + '<span><b>Hasil pelayanan:</b> ' + h(r.hasil_pelayanan) + '<br><b>Rencana berikutnya:</b> ' + h(r.rencana_lanjut || '-') + '</span></div>' : '') +
+          (r.status === 'menunggu_kunjungan' ? '<div class="baris" style="margin-top:12px">' + (r.konfirmasi !== 'hadir' ? '<button class="tombol" data-aksi="ortu-konfirmasi" data-id="' + h(r.id) + '">' + ik('check') + ' Konfirmasi rencana kunjungan</button>' : '') + '<button class="tombol garis" data-aksi="ortu-kendala" data-id="' + h(r.id) + '">' + ik('alert') + ' Laporkan kendala</button><button class="tombol polos" data-aksi="materi-buka" data-id="MT-04">Persiapan kunjungan</button></div>' : '') +
+          '<p class="kecil redup" style="margin:10px 0 0">Konfirmasi rencana hadir belum berarti kunjungan telah terlaksana; kehadiran dan hasil pelayanan diverifikasi Petugas UKS.</p></div></div>';
+      }).join('') : '<div class="panel">' + kosongHtml('Tidak ada rujukan. Anak tetap mendapat edukasi dan pemantauan berkala.') + '</div>');
+  };
+  HAL['ortu:pertumbuhan'] = async function (k, p, no) {
+    var list = await anakOrtu();
+    if (!list.length) return tanpaAnak(k);
+    var d = await api('pertumbuhan.data', { anak_id: S.anakOrtu });
+    if (!aktif(no)) return;
+    k.innerHTML = '<div class="kepala"><div><h2>Pemantauan pertumbuhan</h2><p>Riwayat pengukuran tinggi dan berat badan anak.</p></div><div class="ujung">' + pemilihAnak(list) + '</div></div>' + htmlPertumbuhan(d, false) +
+      '<div class="catatan-info">' + ik('info') + '<span>Jika status masih Menunggu verifikasi, hasil penilaian belum dikonfirmasi oleh Petugas UKS.</span></div>';
+  };
+
+  // =====================================================================
+  // Penangan peristiwa global
+  // =====================================================================
+  document.addEventListener('click', function (ev) {
+    if (ev.target.classList && ev.target.classList.contains('modal-latar')) { tutupModal(); return; }
+    var t = ev.target.closest('[data-aksi]');
+    var menu = el('menu-akun');
+    if (menu && menu.innerHTML && (!t || t.dataset.aksi !== 'menu-akun') && !ev.target.closest('.menu-akun')) menu.innerHTML = '';
+    if (!t || t.disabled) return;
+    var fn = AKSI[t.dataset.aksi];
+    if (!fn) return;
+    ev.preventDefault();
+    Promise.resolve().then(function () { return fn(t, ev); }).catch(function (e) { toast(e.message, 'galat'); });
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && el('modal-akar').innerHTML) tutupModal();
+    if (ev.key === 'Enter' && (ev.target.getAttribute('role') === 'button')) ev.target.click();
+    if (ev.key === 'Enter' && !ev.shiftKey && ev.target.matches && ev.target.matches('textarea[data-enter-kirim]')) {
+      ev.preventDefault();
+      var f = ev.target.form; f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    }
+  });
+  document.addEventListener('change', function (ev) {
+    var t = ev.target.closest('[data-ubah]');
+    if (t && UBAH[t.dataset.ubah]) Promise.resolve().then(function () { return UBAH[t.dataset.ubah](ev.target.dataset.ubah ? ev.target : t, ev); }).catch(function (e) { toast(e.message, 'galat'); });
+    var t2 = ev.target !== t && ev.target.dataset && ev.target.dataset.ubah && UBAH[ev.target.dataset.ubah];
+    if (t2 && t && t !== ev.target) { /* sudah ditangani di atas */ }
+  });
+  document.addEventListener('input', function (ev) {
+    var t = ev.target.closest('[data-ketik]');
+    if (t && KETIK[t.dataset.ketik]) KETIK[t.dataset.ketik](ev.target.dataset.ketik ? ev.target : t, ev);
+  });
+  document.addEventListener('submit', function (ev) {
+    var f = ev.target.closest('form[data-form]');
+    if (!f) return;
+    ev.preventDefault();
+    var fn = FORM[f.dataset.form]; if (!fn) return;
+    var tb = f.querySelector('[type=submit]'), g = f.querySelector('.galat-form'), asli = tb ? tb.innerHTML : '';
+    if (g) g.hidden = true;
+    if (tb) { tb.disabled = true; tb.innerHTML = 'Memproses…'; }
+    Promise.resolve().then(function () { return fn(dataForm(f), f); }).catch(function (e) {
+      if (g && document.body.contains(g)) { g.textContent = e.message; g.hidden = false; if (!f.closest('.modal')) window.scrollTo(0, 0); }
+      else toast(e.message, 'galat');
+    }).then(function () { if (tb && document.body.contains(tb)) { tb.disabled = false; tb.innerHTML = asli; } });
+  });
+
+  // =====================================================================
+  // Mulai
+  // =====================================================================
+  window.SIRUKA = { S: S, buka: buka, api: api };
+  (function mulai() {
+    document.body.insertAdjacentHTML('beforeend', '<div id="modal-akar"></div><div id="toast-akar" aria-live="polite"></div>');
+    try { S.token = localStorage.getItem(KUNCI_TOKEN) || sessionStorage.getItem(KUNCI_TOKEN); } catch (e) { }
+    if (S.token) masukDenganToken().catch(function () { hapusToken(); tampilLogin(); });
+    else tampilLogin();
+  })();
+})();
+</script>
+
+</body>
+</html>

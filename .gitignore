@@ -1,0 +1,6 @@
+# Repositori publik ini hanya memuat halaman yang diterbitkan di GitHub Pages (folder docs/).
+# Sumber, dokumen rancangan, data WHO, dan pengaturan lokal tetap di komputer pengelola.
+/*
+!/.gitignore
+!/README.md
+!/docs/
