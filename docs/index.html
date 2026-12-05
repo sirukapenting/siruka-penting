@@ -37,6 +37,16 @@ h1,h2,h3,h4{margin:0;line-height:1.25}
 .nav button:hover{background:rgba(255,255,255,.08);color:#fff}
 .nav button.aktif{background:var(--teal);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .nav .jml{margin-left:auto;background:#ff6b5a;color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;font-weight:700}
+.nav button.grup{font-weight:700;color:#fff}
+.nav button.grup .panah{margin-left:auto;width:16px;height:16px;transform:rotate(-90deg);transition:transform .15s;opacity:.7}
+.nav button.grup.buka .panah{transform:none}
+.nav .sub{display:flex;flex-direction:column;gap:2px;margin:0 0 6px 12px;padding-left:8px;border-left:1px solid rgba(255,255,255,.18)}
+.nav .sub button{padding:8px 10px}
+.nav-label{margin:10px 12px 2px;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#8fb0cf}
+.pita-pratinjau{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 24px 0;max-width:1232px;padding:9px 14px;border-radius:10px;background:#efecfd;border:1px solid #d9d2f7;color:#4b33a8;font-size:13px}
+.pita-pratinjau .svg{width:20px;height:20px;flex:none}
+.pita-pratinjau span{flex:1;min-width:240px}
+.pita-pratinjau .pilihan{min-width:220px;margin-left:auto}
 .daun{margin-top:auto;opacity:.9;padding:0 0 6px}
 .utama{flex:1;min-width:0;display:flex;flex-direction:column}
 .atas{display:flex;align-items:center;gap:12px;padding:12px 24px;background:var(--mint);border-bottom:1px solid var(--garis);position:sticky;top:0;z-index:20}
@@ -227,7 +237,7 @@ input[type=radio]{accent-color:var(--teal);width:16px;height:16px}
 .akun-demo .baris button{flex:1}
 
 /* ---------- Cetak ---------- */
-@media print{.samping,.atas,.tombol,.saring{display:none!important}.konten{padding:0}}
+@media print{.samping,.atas,.tombol,.saring,.pita-pratinjau{display:none!important}.konten{padding:0}}
 
 /* ---------- Layar kecil ---------- */
 @media (max-width:1100px){.g4{grid-template-columns:1fr 1fr}.g-dasbor{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr 1fr}}
@@ -364,6 +374,9 @@ var Antropometri = (function () {
         }, function () { throw new Error('Gagal menghubungi server. Periksa koneksi internet.'); });
     }
     function api(aksi, payload) {
+        // Admin pada tampilan Guru: data sekolah mengikuti sekolah yang dipilih Admin.
+        if (S.user && S.user.kelola_akun && S.tampil === 'guru' && S.adminSekolah && (/^guru\./.test(aksi) || aksi === 'agenda.daftar'))
+            payload = Object.assign({}, payload || {}, { sekolah_id: S.adminSekolah });
         return new Promise(function (resolve, reject) {
             function selesai(res) {
                 if (res && res.ok)
@@ -632,33 +645,74 @@ var Antropometri = (function () {
     // =====================================================================
     var MENU = {
         petugas: [['dashboard', 'Dashboard', 'home'], ['anak', 'Data Anak', 'users'], ['skrining', 'Skrining', 'clipboard'], ['rujukan', 'Rujukan', 'arrows'], ['pertumbuhan', 'Pertumbuhan', 'chart'], ['edukasi', 'Edukasi', 'book'], ['komunikasi', 'Komunikasi', 'chat'], ['laporan', 'Laporan', 'file']],
-        guru: [['dashboard', 'Dashboard', 'home'], ['siswa', 'Siswa Sekolah', 'users'], ['jadwal', 'Jadwal Skrining', 'calendar'], ['status_rujukan', 'Status Rujukan', 'hospital'], ['edukasi', 'Edukasi', 'book'], ['komunikasi', 'Komunikasi', 'chat'], ['laporan', 'Laporan Sekolah', 'chart']],
+        guru: [['dashboard', 'Dashboard', 'home'], ['siswa', 'Siswa Sekolah', 'users'], ['jadwal', 'Jadwal Skrining', 'calendar'], ['status_rujukan', 'Status Rujukan', 'hospital'], ['edukasi', 'Edukasi', 'book'], ['laporan', 'Laporan Sekolah', 'chart']],
         ortu: [['dashboard', 'Dashboard', 'home'], ['profil', 'Profil Anak', 'user'], ['hasil_skrining', 'Hasil Skrining', 'clipboard'], ['rujukan_anak', 'Rujukan Anak', 'hospital'], ['pertumbuhan', 'Pertumbuhan', 'chart'], ['edukasi', 'Edukasi', 'book'], ['komunikasi', 'Komunikasi', 'chat']]
     };
-    var JUDUL_LAIN = { anak_detail: ['Data Anak', 'anak'], pengguna: ['Kelola Akun Pengguna', ''], sekolah: ['Daftar Sekolah', ''], log: ['Log Aktivitas', ''] };
-    /** Akun Petugas UKS dengan hak kelola akun ditampilkan sebagai "Admin". */
+    var JUDUL_LAIN = { anak_detail: ['Data Anak', 'anak'], komunikasi: ['Komunikasi', 'dashboard'], pengguna: ['Kelola Akun Pengguna', 'pengguna'], sekolah: ['Daftar Sekolah', 'sekolah'], log: ['Log Aktivitas', 'log'] };
+    /** Empat peran: Petugas UKS, Guru, Orang Tua, dan Admin (satu akun; tersimpan sebagai Petugas UKS dengan hak kelola akun). */
     function labelAkun(u) { return u.kelola_akun ? 'Admin' : u.peran_label; }
+    /** Dashboard yang dapat dibuka Admin, sesuai tiga dashboard pada Rancangan Antarmuka dan Alur. */
+    var DASHBOARD_ADMIN = [['petugas', 'Dashboard Petugas UKS', 'hospital'], ['guru', 'Dashboard Guru', 'school'], ['ortu', 'Dashboard Orang Tua', 'users']];
+    var MENU_ADMIN = [['pengguna', 'Kelola Akun Pengguna', 'key'], ['sekolah', 'Daftar Sekolah', 'school'], ['log', 'Log Aktivitas', 'clock']];
+    /** Peran yang tampilannya sedang dibuka: peran akun itu sendiri, atau pilihan Admin. */
+    function peranTampil() { return S.user && S.user.kelola_akun && S.tampil ? S.tampil : S.user.peran; }
+    /** Admin sedang melihat dashboard Guru atau Orang Tua (hanya melihat; tindakan atas nama mereka tidak tersedia). */
+    function pratinjauAdmin() { return !!S.user && S.user.kelola_akun && peranTampil() !== 'petugas'; }
+    function sekolahTampil() {
+        if (!pratinjauAdmin())
+            return S.user.sekolah;
+        var x = (S.cache.sekolah || []).filter(function (s) { return s.id === S.adminSekolah; })[0];
+        return x ? x.nama : '';
+    }
     var HAL = {}, AKSI = {}, FORM = {}, UBAH = {}, KETIK = {};
     function renderKerangka() {
-        var menu = MENU[S.user.peran];
-        var aktif = (JUDUL_LAIN[S.hal] && JUDUL_LAIN[S.hal][1]) || S.hal;
-        var judul = (menu.filter(function (m) { return m[0] === S.hal; })[0] || [])[1] || (JUDUL_LAIN[S.hal] || [])[0] || '';
+        var tp = peranTampil(), menu = MENU[tp];
+        var diMenu = menu.filter(function (m) { return m[0] === S.hal; })[0];
+        var aktif = diMenu ? S.hal : (JUDUL_LAIN[S.hal] && JUDUL_LAIN[S.hal][1]) || S.hal;
+        var judul = (diMenu || [])[1] || (JUDUL_LAIN[S.hal] || [])[0] || '';
+        var halAdmin = MENU_ADMIN.some(function (m) { return m[0] === S.hal; });
+        if (pratinjauAdmin() && !halAdmin)
+            judul += ' — Tampilan ' + (tp === 'guru' ? 'Guru' : 'Orang Tua');
         if (!el('konten')) {
             el('app').innerHTML = '<div class="tata" id="tata"><div class="tirai" data-aksi="tutup-menu"></div>' +
                 '<aside class="samping"><div class="logo">' + logo(46) + '<b>SIRUKA<br>PENTING</b></div><nav class="nav" id="nav"></nav>' + daun() + '</aside>' +
                 '<div class="utama"><header class="atas"><button class="burger" data-aksi="buka-menu" aria-label="Menu">' + ik('menu') + '</button><h1 id="judul-hal"></h1>' +
                 '<span class="lencana-mode ' + (S.mode === 'ujicoba' ? 'uji' : '') + '">' + (S.mode === 'ujicoba' ? 'UJI COBA' : 'DATA SIMULASI') + '</span>' +
                 '<div class="akun"><span class="pemisah"></span><button data-aksi="menu-akun" aria-haspopup="true">' + ik('user', '', 'width:22px;height:22px') + '<span class="nama-akun">' + h(labelAkun(S.user)) + '</span>' + ik('down') + '</button><div id="menu-akun"></div></div></header>' +
-                '<main class="konten" id="konten"></main></div></div>';
+                '<div id="pratinjau"></div><main class="konten" id="konten"></main></div></div>';
         }
-        isi('nav', menu.map(function (m) {
-            var jml = m[0] === 'komunikasi' && S.belum_dibaca ? '<span class="jml">' + S.belum_dibaca + '</span>' : '';
-            return '<button class="' + (m[0] === aktif ? 'aktif' : '') + '" ' + navAttr(m[0]) + '>' + ik(m[2]) + '<span>' + h(m[1]) + '</span>' + jml + '</button>';
-        }).join(''));
+        function tombolMenu(m, hal) {
+            var jml = m[0] === 'komunikasi' && S.belum_dibaca && !pratinjauAdmin() ? '<span class="jml">' + S.belum_dibaca + '</span>' : '';
+            return '<button class="' + (m[0] === aktif ? 'aktif' : '') + '" ' + navAttr(hal) + '>' + ik(m[2]) + '<span>' + h(m[1]) + '</span>' + jml + '</button>';
+        }
+        if (S.user.kelola_akun) {
+            // Admin: tiga dashboard (Petugas UKS, Guru, Orang Tua) dan menu Admin.
+            isi('nav', DASHBOARD_ADMIN.map(function (g) {
+                var terbuka = g[0] === tp && !halAdmin;
+                return '<button class="grup' + (terbuka ? ' buka' : '') + '" ' + navAttr(g[0] + ':dashboard') + ' data-grup="' + g[0] + '">' + ik(g[2]) + '<span>' + h(g[1]) + '</span>' + ik('down', 'panah') + '</button>' +
+                    (terbuka ? '<div class="sub">' + MENU[g[0]].map(function (m) { return tombolMenu(m, m[0]); }).join('') + '</div>' : '');
+            }).join('') + '<div class="nav-label">Admin</div>' + MENU_ADMIN.map(function (m) { return tombolMenu(m, 'petugas:' + m[0]); }).join(''));
+        }
+        else {
+            isi('nav', menu.map(function (m) { return tombolMenu(m, m[0]); }).join(''));
+        }
+        isi('pratinjau', pratinjauAdmin() && !halAdmin ? '<div class="pita-pratinjau">' + ik('eye') + '<span><b>Admin melihat tampilan ' + (tp === 'guru' ? 'Guru' : 'Orang Tua') + '.</b> ' +
+            (tp === 'guru' ? 'Pilih sekolah yang ditampilkan.' : 'Anak yang ditampilkan adalah anak yang terhubung dengan akun orang tua.') + ' Tindakan atas nama ' + (tp === 'guru' ? 'guru' : 'orang tua') + ' tidak tersedia.</span>' +
+            (tp === 'guru' ? '<select class="pilihan" data-ubah="admin-sekolah">' + opsiHtml((S.cache.sekolah || []).map(function (s) { return { v: s.id, l: s.nama }; }), S.adminSekolah) + '</select>' : '') + '</div>' : '');
         isi('judul-hal', h(judul));
         document.title = judul + ' · SIRUKA PENTING';
     }
     function buka(hal, param) {
+        var i = hal.indexOf(':');
+        if (i > 0) {
+            var tp = hal.slice(0, i);
+            hal = hal.slice(i + 1);
+            if (S.user && S.user.kelola_akun && MENU[tp])
+                S.tampil = tp;
+        }
+        // Halaman Admin (Kelola akun, Daftar sekolah, Log) dan halaman Petugas lain dibuka pada tampilan Petugas UKS.
+        if (S.user && S.user.kelola_akun && !HAL[peranTampil() + ':' + hal] && !HAL['*:' + hal] && HAL['petugas:' + hal])
+            S.tampil = 'petugas';
         S.hal = hal;
         S.param = param || {};
         hentikanPolling();
@@ -672,7 +726,7 @@ var Antropometri = (function () {
         window.scrollTo(0, 0);
     }
     function muatHalaman() {
-        var kunci = S.user.peran + ':' + S.hal;
+        var kunci = peranTampil() + ':' + S.hal;
         var fn = HAL[kunci] || HAL['*:' + S.hal];
         var k = el('konten'), no = ++S.noMuat;
         if (!fn) {
@@ -680,13 +734,23 @@ var Antropometri = (function () {
             return;
         }
         k.innerHTML = memuatHtml();
-        Promise.resolve().then(function () { return fn(k, S.param, no); }).catch(function (e) {
+        Promise.resolve().then(siapkanTampilan).then(function () { return fn(k, S.param, no); }).catch(function (e) {
             if (no !== S.noMuat)
                 return;
             k.innerHTML = '<div class="panel"><div class="kosong">' + ik('alert') + ' ' + h(e.message) + '<br><br><button class="tombol garis" data-aksi="muat-ulang">' + ik('refresh') + ' Coba lagi</button></div></div>';
         });
     }
     function aktif(no) { return no === S.noMuat; }
+    /** Admin pada tampilan Guru: muat daftar sekolah sekali dan tetapkan sekolah bawaan. */
+    async function siapkanTampilan() {
+        if (!(S.user.kelola_akun && peranTampil() === 'guru'))
+            return;
+        var adaCache = !!S.cache.sekolah, list = await daftarSekolah();
+        if (!S.adminSekolah && list.length)
+            S.adminSekolah = list[0].id;
+        if (!adaCache)
+            renderKerangka();
+    }
     function mulaiPolling(fn, ms) { S.polling.push(setInterval(function () { if (!document.hidden)
         fn(); }, ms)); }
     function hentikanPolling() { S.polling.forEach(clearInterval); S.polling = []; }
@@ -715,6 +779,8 @@ var Antropometri = (function () {
         S.user = null;
         S.cache = {};
         S.anakOrtu = null;
+        S.tampil = '';
+        S.adminSekolah = '';
         tutupModal();
         tampilLogin();
     }
@@ -799,7 +865,7 @@ var Antropometri = (function () {
             m.innerHTML = '';
             return;
         }
-        m.innerHTML = '<div class="menu-akun"><div class="info"><div class="tebal">' + h(S.user.nama) + '</div><div class="kecil redup">' + h(S.user.kelola_akun ? 'Admin • ' + S.user.peran_label : S.user.peran_label) + (S.user.sekolah ? ' • ' + h(S.user.sekolah) : '') + '</div></div>' +
+        m.innerHTML = '<div class="menu-akun"><div class="info"><div class="tebal">' + h(S.user.nama) + '</div><div class="kecil redup">' + h(labelAkun(S.user)) + (S.user.sekolah ? ' • ' + h(S.user.sekolah) : '') + '</div></div>' +
             (S.user.kelola_akun ? '<button ' + navAttr('pengguna') + '>' + ik('users') + ' Kelola akun pengguna</button>' : '') +
             (S.user.kelola_akun ? '<button ' + navAttr('log') + '>' + ik('clock') + ' Log aktivitas</button>' : '') +
             (S.user.kelola_sekolah ? '<button ' + navAttr('sekolah') + '>' + ik('school') + ' Daftar sekolah</button>' : '') +
@@ -1454,7 +1520,7 @@ var Antropometri = (function () {
     HAL['*:edukasi'] = async function (k) {
         S.edu = S.edu || { q: '', kategori: '', sasaran: '', tersimpan: false };
         var sas = Object.keys(S.opsi.sasaran).filter(function (x) { return x !== 'semua' && x !== 'ortu_guru'; }).map(function (x) { return { v: x, l: S.opsi.sasaran[x] }; });
-        k.innerHTML = '<div class="kepala"><div><h2>Belajar sehat bersama</h2><p>Materi untuk anak, orang tua, dan guru.</p></div>' + (S.user.peran === 'petugas' ? '<button class="tombol ujung" data-aksi="materi-form">' + ik('plus') + ' Tambah materi</button>' : '') + '</div>' +
+        k.innerHTML = '<div class="kepala"><div><h2>Belajar sehat bersama</h2><p>Materi untuk anak, orang tua, dan guru.</p></div>' + (peranTampil() === 'petugas' ? '<button class="tombol ujung" data-aksi="materi-form">' + ik('plus') + ' Tambah materi</button>' : '') + '</div>' +
             '<div class="saring"><div class="cari">' + ik('search') + '<input class="masukan" placeholder="Cari materi edukasi" data-ketik="edu-cari" value="' + h(S.edu.q) + '"></div><select class="pilihan" data-ubah="edu-sasaran">' + opsiHtml(sas, S.edu.sasaran, 'Semua sasaran') + '</select></div>' +
             '<div class="tab" id="edu-tab"></div><div id="edu-isi">' + memuatHtml() + '</div>';
         await muatEdu();
@@ -1496,7 +1562,7 @@ var Antropometri = (function () {
         S.cache.materi = m;
         modalInfo(m.judul, '<div class="baris" style="gap:6px"><span class="chip">' + h(S.opsi.kategori[m.kategori]) + '</span><span class="chip">' + h(S.opsi.sasaran[m.sasaran]) + '</span><span class="chip">' + h(m.jenis) + '</span></div>' +
             '<p style="margin:0" class="tebal">' + h(m.ringkasan) + '</p><div class="isi-materi">' + h(m.isi || 'Isi materi belum ditulis.') + '</div>' +
-            (m.tautan ? '<a class="tombol garis" href="' + h(m.tautan) + '" target="_blank" rel="noopener noreferrer">' + ik(m.jenis === 'Video' ? 'video' : 'share') + ' Buka ' + (m.jenis === 'Video' ? 'video' : 'tautan materi') + '</a>' : (m.jenis === 'Video' ? '<div class="catatan-info kuning">' + ik('info') + '<span>Tautan video belum diisi. Petugas UKS dapat menambahkannya melalui Ubah materi.</span></div>' : '')), (S.user.peran === 'petugas' ? '<button class="tombol bahaya" data-aksi="materi-hapus" style="margin-right:auto">' + ik('trash') + ' Hapus</button><button class="tombol garis" data-aksi="materi-form" data-id="' + h(m.id) + '">' + ik('edit') + ' Ubah</button>' : '') +
+            (m.tautan ? '<a class="tombol garis" href="' + h(m.tautan) + '" target="_blank" rel="noopener noreferrer">' + ik(m.jenis === 'Video' ? 'video' : 'share') + ' Buka ' + (m.jenis === 'Video' ? 'video' : 'tautan materi') + '</a>' : (m.jenis === 'Video' ? '<div class="catatan-info kuning">' + ik('info') + '<span>Tautan video belum diisi. Petugas UKS dapat menambahkannya melalui Ubah materi.</span></div>' : '')), (peranTampil() === 'petugas' ? '<button class="tombol bahaya" data-aksi="materi-hapus" style="margin-right:auto">' + ik('trash') + ' Hapus</button><button class="tombol garis" data-aksi="materi-form" data-id="' + h(m.id) + '">' + ik('edit') + ' Ubah</button>' : '') +
             '<button class="tombol garis" data-aksi="materi-tandai" data-id="' + h(m.id) + '">' + ik('bookmark') + ' ' + (m.tersimpan ? 'Hapus dari tersimpan' : 'Simpan materi') + '</button>', { lebar: true });
     }
     AKSI['materi-form'] = function (t) {
@@ -1657,17 +1723,17 @@ var Antropometri = (function () {
     // =====================================================================
     HAL['*:laporan'] = async function (k, p, no) {
         S.lap = S.lap || { periode: 'semua', sekolah: 'semua', jenis: 'ringkasan' };
-        var d = await api('laporan', S.lap);
+        var guru = peranTampil() === 'guru';
+        var d = await api('laporan', guru && pratinjauAdmin() ? Object.assign({}, S.lap, { sekolah_id: S.adminSekolah }) : S.lap);
         if (!aktif(no))
             return;
         S.cache.lap = d;
-        var guru = S.user.peran === 'guru';
         var jenis = [{ v: 'ringkasan', l: 'Ringkasan layanan' }, { v: 'gigi', l: 'Skrining gigi' }, { v: 'pertumbuhan', l: 'Pemantauan pertumbuhan' }];
         var ikonKartu = [['users', 'w-hijau'], ['clipboard', 'w-biru'], ['arrows', 'w-merah'], ['check', 'w-hijau']];
         k.innerHTML = '<div class="kepala"><div><h2>' + (guru ? 'Laporan sekolah' : 'Laporan layanan kesehatan anak') + '</h2><p>Rekap skrining, rujukan, dan pemantauan pertumbuhan.</p></div></div>' +
             '<div class="panel"><div class="panel-isi"><div class="form-grid" style="grid-template-columns:1fr 1fr 1fr auto;align-items:end">' +
             bidang('Periode', '<select class="pilihan" id="lap-periode">' + opsiHtml([{ v: 'semua', l: 'Semua periode' }].concat(d.periode_opsi.map(function (x) { return { v: x, l: bulanID(x) }; })), S.lap.periode) + '</select>') +
-            bidang('Sekolah', guru ? '<input class="masukan" readonly value="' + h(S.user.sekolah) + '">' : '<select class="pilihan" id="lap-sekolah">' + opsiHtml([{ v: 'semua', l: 'Semua sekolah' }].concat(d.sekolah_opsi.map(function (s) { return { v: s.id, l: s.nama }; })), S.lap.sekolah) + '</select>') +
+            bidang('Sekolah', guru ? '<input class="masukan" readonly value="' + h(sekolahTampil()) + '">' : '<select class="pilihan" id="lap-sekolah">' + opsiHtml([{ v: 'semua', l: 'Semua sekolah' }].concat(d.sekolah_opsi.map(function (s) { return { v: s.id, l: s.nama }; })), S.lap.sekolah) + '</select>') +
             bidang('Jenis laporan', '<select class="pilihan" id="lap-jenis">' + opsiHtml(jenis, S.lap.jenis) + '</select>') +
             '<button class="tombol" data-aksi="lap-tampil">Tampilkan</button></div></div></div>' +
             '<div class="grid g4" style="margin-top:16px">' + d.kartu.map(function (c, i) { return kartuAngka(ikonKartu[i][0], ikonKartu[i][1], c.label, c.nilai); }).join('') + '</div>' +
@@ -1877,7 +1943,8 @@ var Antropometri = (function () {
             (d.perlu_total > d.perlu.length ? '<div class="halaman-nav"><span class="kecil redup">' + d.perlu_total + ' siswa perlu tindak lanjut</span><button class="tombol polos kecil ujung" ' + navAttr('siswa') + '>Lihat semua ' + ik('chevron') + '</button></div>' : '') + '</div>' +
             '<div class="grid g2"><div class="panel"><div class="panel-kepala"><h3>' + ik('calendar') + ' Agenda UKS</h3></div><div class="panel-isi">' +
             (d.agenda.length ? '<div class="daftar-agenda">' + d.agenda.map(function (g) { return '<div class="item"><span class="titik"></span><div><span class="tebal">' + tglID(g.tanggal) + '</span> • ' + h(g.judul) + (g.kelas ? ' (kelas ' + h(g.kelas) + ')' : '') + '<div class="kecil redup">' + h(g.jenis_label) + '</div></div></div>'; }).join('') + '</div>' : kosongHtml('Belum ada agenda.')) + '</div></div>' +
-            '<div class="panel"><div class="panel-kepala"><h3>' + ik('hospital') + ' Koordinasi dengan Petugas UKS</h3></div><div class="panel-isi"><p style="margin-top:0">Konfirmasi jadwal dan dukung tindak lanjut siswa.</p><button class="tombol" data-aksi="hubungi" data-tujuan="petugas">' + ik('send') + ' Kirim pesan</button></div></div></div>' +
+            '<div class="panel"><div class="panel-kepala"><h3>' + ik('hospital') + ' Koordinasi dengan Petugas UKS</h3>' + (S.belum_dibaca && !pratinjauAdmin() ? '<span class="ujung lencana l-merah">● ' + S.belum_dibaca + ' pesan baru</span>' : '') + '</div><div class="panel-isi"><p style="margin-top:0">Konfirmasi jadwal dan dukung tindak lanjut siswa.</p>' +
+            (pratinjauAdmin() ? '<p class="kecil redup" style="margin:0">Pesan dikirim dari akun guru.</p>' : '<div class="baris"><button class="tombol" data-aksi="hubungi" data-tujuan="petugas">' + ik('send') + ' Kirim pesan</button><button class="tombol garis" ' + navAttr('komunikasi') + '>' + ik('chat') + ' Buka percakapan</button></div>') + '</div></div></div>' +
             '<div class="catatan-info" style="margin-top:16px">' + ik('info') + '<span>Akses terbatas pada siswa sekolah sendiri sesuai kewenangan. Guru melihat status operasional, bukan catatan klinis rinci, diagnosis, atau data pribadi keluarga, dan tidak dapat mengubah hasil asesmen klinis.' + (S.mode === 'simulasi' ? ' Semua data pada tampilan ini bersifat fiktif.' : '') + '</span></div>';
     };
     AKSI['guru-status'] = async function (t) {
@@ -1886,15 +1953,15 @@ var Antropometri = (function () {
         modalInfo('Status ' + d.anak.id + ' / ' + d.anak.nama, rincian([['Kelas', d.anak.kelas], ['Status', lencana(d.status), true], ['Skrining terakhir', d.skrining_terakhir ? tglID(d.skrining_terakhir, true) : 'Belum skrining'], ['Hasil skrining', d.skrining_status],
             ['Jadwal skrining', d.jadwal_skrining ? tglID(d.jadwal_skrining.tanggal, true) + ' — ' + d.jadwal_skrining.judul : '-']]) +
             (d.rujukan.length ? '<div class="tebal">Rujukan</div>' + d.rujukan.map(function (r) { return '<div class="kartu-kom"><div class="baris antara"><b>' + h(r.id) + '</b>' + lencana(r.status) + '</div><div class="kecil">Tujuan: ' + h(r.fasilitas) + ' • Rencana kunjungan: ' + tglID(r.rencana_kunjungan, true) + '</div><div>' + lencanaKonfirmasi(r.konfirmasi) + '</div></div>'; }).join('') : '') +
-            '<div class="catatan-info">' + ik('info') + '<span>Guru dapat membantu mengingatkan orang tua dan menyampaikan kendala kepada Petugas UKS. Konfirmasi hasil pelayanan tetap dilakukan oleh Petugas UKS.</span></div>', (r0 && r0.status === 'menunggu_kunjungan' ? '<button class="tombol garis" data-aksi="guru-ingatkan" data-anak="' + h(d.anak.id) + '" data-tgl="' + h(r0.rencana_kunjungan) + '" data-fas="' + h(r0.fasilitas) + '">' + ik('bell') + ' Ingatkan orang tua</button>' : '') +
-            '<button class="tombol" data-aksi="hubungi" data-tujuan="petugas" data-anak="' + h(d.anak.id) + '">' + ik('send') + ' Sampaikan ke Petugas UKS</button>');
+            '<div class="catatan-info">' + ik('info') + '<span>Guru dapat membantu mengingatkan orang tua dan menyampaikan kendala kepada Petugas UKS. Konfirmasi hasil pelayanan tetap dilakukan oleh Petugas UKS.</span></div>', (pratinjauAdmin() ? '' : (r0 && r0.status === 'menunggu_kunjungan' ? '<button class="tombol garis" data-aksi="guru-ingatkan" data-anak="' + h(d.anak.id) + '" data-tgl="' + h(r0.rencana_kunjungan) + '" data-fas="' + h(r0.fasilitas) + '">' + ik('bell') + ' Ingatkan orang tua</button>' : '') +
+            '<button class="tombol" data-aksi="hubungi" data-tujuan="petugas" data-anak="' + h(d.anak.id) + '">' + ik('send') + ' Sampaikan ke Petugas UKS</button>'));
     };
     AKSI['guru-ingatkan'] = function (t) {
         hubungi({ tujuan: 'ortu', anak_id: t.dataset.anak, draf: 'Yth. Bapak/Ibu orang tua ' + t.dataset.anak + ', kami mengingatkan rencana kunjungan ke ' + t.dataset.fas + ' pada ' + tglID(t.dataset.tgl, true) + '. Mohon konfirmasi kehadiran melalui aplikasi. Terima kasih.' });
     };
     HAL['guru:siswa'] = async function (k, p) {
         var st = ['menunggu_kunjungan', 'perlu_konfirmasi', 'menunggu_hasil', 'perlu_verifikasi', 'perlu_rujukan', 'selesai', 'belum_skrining'].map(function (x) { return { v: x, l: S.opsi.status[x] }; });
-        k.innerHTML = '<div class="kepala"><div><h2>Siswa sekolah</h2><p>' + h(S.user.sekolah) + ' — status layanan kesehatan siswa.</p></div></div>' +
+        k.innerHTML = '<div class="kepala"><div><h2>Siswa sekolah</h2><p>' + h(sekolahTampil()) + ' — status layanan kesehatan siswa.</p></div></div>' +
             '<div class="saring"><div class="cari">' + ik('search') + '<input class="masukan" placeholder="Cari kode atau nama siswa" data-ketik="siswa-cari"></div>' +
             '<select class="pilihan" name="kelas" data-ubah="siswa-saring">' + opsiHtml(['1', '2', '3', '4', '5', '6'].map(function (x) { return { v: x, l: 'Kelas ' + x }; }), p.kelas, 'Semua kelas') + '</select>' +
             '<select class="pilihan" name="status" data-ubah="siswa-saring">' + opsiHtml(st, p.status, 'Semua status') + '</select></div>' +
@@ -1910,6 +1977,7 @@ var Antropometri = (function () {
             '</tbody></table></div>' + pager(d, 'siswa') : kosongHtml('Tidak ada siswa yang sesuai.'));
     };
     KETIK['siswa-cari'] = tunda(function (t) { S.param.q = t.value; S.param.hal = 1; TABEL.siswa(); }, 300);
+    UBAH['admin-sekolah'] = function (t) { S.adminSekolah = t.value; muatHalaman(); };
     UBAH['siswa-saring'] = function (t) { S.param[t.name] = t.value; S.param.hal = 1; TABEL.siswa(); };
     HAL['guru:jadwal'] = async function (k, p, no) {
         var r = await Promise.all([api('agenda.daftar', { dari: S.hari_ini }), api('guru.belum_skrining'), api('agenda.daftar', { sampai: tambahHari(S.hari_ini, -1) })]);
@@ -1919,7 +1987,7 @@ var Antropometri = (function () {
         function tabelAgenda(list) {
             return '<table class="tabel"><thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Kelas</th><th>Jenis</th></tr></thead><tbody>' + list.map(function (g) { return '<tr><td class="tebal">' + tglID(g.tanggal, true) + '</td><td>' + h(g.judul) + (g.catatan ? '<div class="kecil redup">' + h(g.catatan) + '</div>' : '') + '</td><td>' + (g.kelas ? 'Kelas ' + h(g.kelas) : 'Semua kelas') + '</td><td>' + h(g.jenis_label) + '</td></tr>'; }).join('') + '</tbody></table>';
         }
-        k.innerHTML = '<div class="kepala"><div><h2>Jadwal skrining dan kegiatan UKS</h2><p>Gunakan jadwal untuk menyiapkan siswa dan mengoordinasikan waktu dengan Petugas UKS dan orang tua.</p></div><button class="tombol ujung" data-aksi="hubungi" data-tujuan="petugas">' + ik('send') + ' Koordinasi dengan Petugas UKS</button></div>' +
+        k.innerHTML = '<div class="kepala"><div><h2>Jadwal skrining dan kegiatan UKS</h2><p>Gunakan jadwal untuk menyiapkan siswa dan mengoordinasikan waktu dengan Petugas UKS dan orang tua.</p></div>' + (pratinjauAdmin() ? '' : '<button class="tombol ujung" data-aksi="hubungi" data-tujuan="petugas">' + ik('send') + ' Koordinasi dengan Petugas UKS</button>') + '</div>' +
             '<div class="panel"><div class="panel-kepala"><h3>' + ik('calendar') + ' Jadwal mendatang</h3></div>' + (nanti.length ? tabelAgenda(nanti) : kosongHtml('Belum ada jadwal mendatang.')) + '</div>' +
             '<div class="grid g2"><div class="panel"><div class="panel-kepala"><h3>' + ik('clipboard') + ' Siswa belum skrining</h3></div><div class="panel-isi">' +
             (belum.length ? belum.map(function (b) { return '<div style="margin-bottom:8px"><span class="tebal">Kelas ' + h(b.kelas) + '</span> <span class="lencana l-abu">' + b.anak.length + ' siswa</span><div class="kecil redup">' + h(b.anak.join(', ')) + '</div></div>'; }).join('') : kosongHtml('Semua siswa sudah diskrining.')) + '</div></div>' +
@@ -1929,11 +1997,11 @@ var Antropometri = (function () {
         var d = await api('guru.rujukan', {});
         if (!aktif(no))
             return;
-        k.innerHTML = '<div class="kepala"><div><h2>Status rujukan siswa</h2><p>' + h(S.user.sekolah) + ' — bantu mengingatkan orang tua dan sampaikan kendala kepada Petugas UKS.</p></div></div>' +
+        k.innerHTML = '<div class="kepala"><div><h2>Status rujukan siswa</h2><p>' + h(sekolahTampil()) + ' — bantu mengingatkan orang tua dan sampaikan kendala kepada Petugas UKS.</p></div></div>' +
             '<div class="panel">' + (d.length ? '<div class="tabel-bungkus"><table class="tabel"><thead><tr><th>Kode siswa</th><th>Nama</th><th>Kelas</th><th>Tujuan</th><th>Rencana kunjungan</th><th>Konfirmasi orang tua</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' +
             d.map(function (r) {
                 return '<tr><td class="tebal">' + h(r.anak_id) + '</td><td>' + h(r.nama) + '</td><td>' + h(r.kelas) + '</td><td>' + h(r.fasilitas) + '</td><td>' + tglID(r.rencana_kunjungan) + '</td><td>' + (r.status === 'menunggu_kunjungan' ? lencanaKonfirmasi(r.konfirmasi) : '-') + '</td><td>' + lencana(r.status) + '</td><td>' +
-                    (r.status === 'menunggu_kunjungan' ? '<button class="tombol garis kecil" data-aksi="guru-ingatkan" data-anak="' + h(r.anak_id) + '" data-tgl="' + h(r.rencana_kunjungan) + '" data-fas="' + h(r.fasilitas) + '">' + ik('bell') + ' Ingatkan orang tua</button>' : '') + '</td></tr>';
+                    (r.status === 'menunggu_kunjungan' && !pratinjauAdmin() ? '<button class="tombol garis kecil" data-aksi="guru-ingatkan" data-anak="' + h(r.anak_id) + '" data-tgl="' + h(r.rencana_kunjungan) + '" data-fas="' + h(r.fasilitas) + '">' + ik('bell') + ' Ingatkan orang tua</button>' : '') + '</td></tr>';
             }).join('') + '</tbody></table></div>' : kosongHtml('Belum ada rujukan untuk siswa sekolah ini.')) + '</div>' +
             '<div class="catatan-info" style="margin-top:14px">' + ik('info') + '<span>Konfirmasi hasil pelayanan tetap dilakukan oleh Petugas UKS. Guru melihat status operasional, bukan catatan klinis.</span></div>';
     };
@@ -1951,7 +2019,7 @@ var Antropometri = (function () {
         return '<select class="pilihan" data-ubah="ortu-anak" style="min-width:260px">' + opsiHtml(list.map(function (a) { return { v: a.id, l: a.nama + ' • ' + a.sekolah + ' • Kelas ' + a.kelas }; }), S.anakOrtu) + '</select>';
     }
     UBAH['ortu-anak'] = function (t) { S.anakOrtu = t.value; muatHalaman(); };
-    function tanpaAnak(k) { k.innerHTML = '<div class="panel"><div class="kosong">' + ik('info') + ' Belum ada anak yang terhubung dengan akun Anda. Hubungi Petugas UKS untuk menghubungkan data anak.</div></div>'; }
+    function tanpaAnak(k) { k.innerHTML = '<div class="panel"><div class="kosong">' + ik('info') + (pratinjauAdmin() ? ' Belum ada anak yang terhubung dengan akun orang tua. Hubungkan melalui menu Data Anak.' : ' Belum ada anak yang terhubung dengan akun Anda. Hubungi Petugas UKS untuk menghubungkan data anak.') + '</div></div>'; }
     HAL['ortu:dashboard'] = async function (k, p, no) {
         var list = await anakOrtu();
         if (!list.length)
@@ -1961,7 +2029,7 @@ var Antropometri = (function () {
             return;
         var r = d.rujukan, g = d.pertumbuhan;
         var aksiRuj = '';
-        if (r && r.status === 'menunggu_kunjungan') {
+        if (r && r.status === 'menunggu_kunjungan' && !pratinjauAdmin()) {
             aksiRuj = (r.konfirmasi === 'hadir' ? '<div class="catatan-info hijau">' + ik('check') + '<span>Anda sudah mengonfirmasi kesediaan hadir.</span></div>' : '<button class="tombol" data-aksi="ortu-konfirmasi" data-id="' + h(r.id) + '">' + ik('check') + ' Konfirmasi rencana kunjungan</button>') +
                 '<button class="tombol garis" data-aksi="ortu-kendala" data-id="' + h(r.id) + '">' + ik('alert') + ' Laporkan kendala</button>';
         }
@@ -1980,8 +2048,8 @@ var Antropometri = (function () {
             '<div class="panel"><div class="panel-isi baris" style="align-items:flex-start">' + gambarKategori('gigi') + '<div><h3 style="color:var(--navy)">Edukasi keluarga</h3><div class="kecil">' + h(d.materi ? d.materi.judul : 'Materi kesehatan anak') + '</div>' +
             '<button class="tombol kecil" style="margin-top:8px" ' + (d.materi ? 'data-aksi="materi-buka" data-id="' + h(d.materi.id) + '"' : navAttr('edukasi')) + '>Buka materi</button></div></div></div></div>' +
             '<div class="panel"><div class="panel-isi baris">' + ik('chat', '', 'width:34px;height:34px;color:var(--teal)') + '<div><h3 style="color:var(--navy)">Komunikasi dengan Petugas UKS</h3><div class="kecil redup">' + (r && r.status === 'menunggu_kunjungan' && r.konfirmasi !== 'hadir' ? 'Silakan konfirmasi rencana kunjungan anak.' : 'Sampaikan pertanyaan terkait pelayanan anak.') + '</div></div>' +
-            '<div class="ujung baris">' + (d.pesan_baru ? '<span class="lencana l-merah">● ' + d.pesan_baru + ' pesan baru</span>' : '') + '<button class="tombol" ' + (d.percakapan_id ? navAttr('komunikasi', { id: d.percakapan_id }) : 'data-aksi="hubungi" data-tujuan="petugas" data-anak="' + h(d.anak.id) + '"') + '>Buka percakapan</button></div></div></div>' +
-            '<p class="catatan-kaki">Akses hanya untuk anak yang terhubung dengan akun Anda.</p>';
+            '<div class="ujung baris">' + (d.pesan_baru ? '<span class="lencana l-merah">● ' + d.pesan_baru + ' pesan baru</span>' : '') + (pratinjauAdmin() && !d.percakapan_id ? '' : '<button class="tombol" ' + (d.percakapan_id ? navAttr('komunikasi', { id: d.percakapan_id }) : 'data-aksi="hubungi" data-tujuan="petugas" data-anak="' + h(d.anak.id) + '"') + '>Buka percakapan</button>') + '</div></div></div>' +
+            '<p class="catatan-kaki">' + (pratinjauAdmin() ? 'Tampilan yang sama dengan yang dilihat orang tua anak ini.' : 'Akses hanya untuk anak yang terhubung dengan akun Anda.') + '</p>';
     };
     AKSI['ortu-konfirmasi'] = function (t) {
         var id = t.dataset.id;
@@ -2007,7 +2075,7 @@ var Antropometri = (function () {
         k.innerHTML = '<div class="kepala"><div><h2>Profil anak</h2><p>Pastikan identitas anak sudah sesuai.</p></div><div class="ujung">' + pemilihAnak(list) + '</div></div>' +
             '<div class="panel"><div class="panel-kepala"><h3>' + ik('user') + ' ' + h(a.nama) + '</h3></div><div class="panel-isi">' +
             rincian([['Kode anak', a.id], ['Nama', a.nama], ['Sekolah', a.sekolah], ['Kelas', a.kelas], ['Tanggal lahir', tglID(a.tgl_lahir, true)], ['Usia', a.usia], ['Jenis kelamin', a.jk], ['Orang tua / wali', a.ortu], ['Pengukuran berikutnya', a.jadwal_ukur ? tglID(a.jadwal_ukur, true) : 'Belum dijadwalkan']]) +
-            '<div class="baris" style="margin-top:14px"><span class="kecil redup">Data tidak sesuai?</span><button class="tombol garis kecil" data-aksi="ortu-koreksi">' + ik('edit') + ' Ajukan perbaikan data ke Petugas UKS</button></div></div></div>';
+            (pratinjauAdmin() ? '' : '<div class="baris" style="margin-top:14px"><span class="kecil redup">Data tidak sesuai?</span><button class="tombol garis kecil" data-aksi="ortu-koreksi">' + ik('edit') + ' Ajukan perbaikan data ke Petugas UKS</button></div>') + '</div></div>';
     };
     AKSI['ortu-koreksi'] = function () { hubungi({ tujuan: 'petugas', anak_id: S.anakOrtu, draf: 'Mohon perbaikan data anak: ' }); };
     HAL['ortu:hasil_skrining'] = async function (k, p, no) {
@@ -2039,7 +2107,7 @@ var Antropometri = (function () {
                     rincian([['Layanan', r.layanan], ['Tujuan', r.fasilitas], ['Rencana kunjungan', tglID(r.rencana_kunjungan, true)], ['Alasan', r.alasan]].concat(r.status === 'menunggu_kunjungan' ? [['Konfirmasi', lencanaKonfirmasi(r.konfirmasi), true]].concat(r.kendala ? [['Kendala', r.kendala]] : []) : [])) +
                     '<div>' + langkahRujukan(r.status) + '</div></div>' +
                     (r.status === 'selesai' ? '<div class="catatan-info hijau" style="margin-top:12px">' + ik('check') + '<span><b>Hasil pelayanan:</b> ' + h(r.hasil_pelayanan) + '<br><b>Rencana berikutnya:</b> ' + h(r.rencana_lanjut || '-') + '</span></div>' : '') +
-                    (r.status === 'menunggu_kunjungan' ? '<div class="baris" style="margin-top:12px">' + (r.konfirmasi !== 'hadir' ? '<button class="tombol" data-aksi="ortu-konfirmasi" data-id="' + h(r.id) + '">' + ik('check') + ' Konfirmasi rencana kunjungan</button>' : '') + '<button class="tombol garis" data-aksi="ortu-kendala" data-id="' + h(r.id) + '">' + ik('alert') + ' Laporkan kendala</button><button class="tombol polos" data-aksi="materi-buka" data-id="MT-04">Persiapan kunjungan</button></div>' : '') +
+                    (r.status === 'menunggu_kunjungan' && !pratinjauAdmin() ? '<div class="baris" style="margin-top:12px">' + (r.konfirmasi !== 'hadir' ? '<button class="tombol" data-aksi="ortu-konfirmasi" data-id="' + h(r.id) + '">' + ik('check') + ' Konfirmasi rencana kunjungan</button>' : '') + '<button class="tombol garis" data-aksi="ortu-kendala" data-id="' + h(r.id) + '">' + ik('alert') + ' Laporkan kendala</button><button class="tombol polos" data-aksi="materi-buka" data-id="MT-04">Persiapan kunjungan</button></div>' : '') +
                     '<p class="kecil redup" style="margin:10px 0 0">Konfirmasi rencana hadir belum berarti kunjungan telah terlaksana; kehadiran dan hasil pelayanan diverifikasi Petugas UKS.</p></div></div>';
             }).join('') : '<div class="panel">' + kosongHtml('Tidak ada rujukan. Anak tetap mendapat edukasi dan pemantauan berkala.') + '</div>');
     };
