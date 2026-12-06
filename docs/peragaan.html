@@ -1200,7 +1200,7 @@ var Logika = (function () {
     // mengisinya hanya untuk aksi ini. Tidak ada aksi untuk mengubah atau menghapus log.
     var JENIS_LOG = {
         masuk: 'Masuk aplikasi', pengguna: 'Akun pengguna', anak: 'Data anak', skrining: 'Skrining dan pengukuran',
-        rujukan: 'Rujukan', admin: 'Halaman admin', galat: 'Galat server', lain: 'Lainnya'
+        rujukan: 'Rujukan', pesan: 'Pantau percakapan', admin: 'Halaman admin', galat: 'Galat server', lain: 'Lainnya'
     };
     var LABEL_LOG = {
         masuk: 'Masuk aplikasi',
@@ -1211,6 +1211,7 @@ var Logika = (function () {
         'rujukan.buat': 'Buat rujukan', 'rujukan.ubah_rencana': 'Ubah rencana kunjungan', 'rujukan.kunjungan': 'Catat kunjungan rujukan', 'rujukan.tindak_lanjut': 'Catat tindak lanjut rujukan',
         'admin.isi_simulasi': 'Isi data simulasi', 'admin.kosongkan': 'Kosongkan data', 'admin.buat_petugas': 'Buat akun Petugas UKS',
         'admin.reset_sandi': 'Setel ulang kata sandi', 'admin.hak_kelola': 'Tetapkan atau cabut Admin',
+        'pesan.pantau': 'Membuka percakapan (pantau)',
         'galat.server': 'Galat server'
     };
     function jenisLog(nama) {
@@ -2245,6 +2246,89 @@ var Logika = (function () {
         kirimPesan(ctx, x, isi, teks(p.materi_id));
         return { id: x.id };
     });
+    // ---- Pantau percakapan (khusus Admin, hanya baca) ----------------------------
+    // Admin dapat melihat semua percakapan antarperan. Membuka percakapan tidak menandai pesan
+    // sudah dibaca dan tidak mengirim pesan; setiap pembukaan dicatat di Log aktivitas.
+    var KATEGORI_PANTAU = {
+        petugas_ortu: 'Petugas UKS – Orang tua', petugas_guru: 'Petugas UKS – Guru', guru_ortu: 'Guru – Orang tua', bersama: 'Bersama', lain: 'Lainnya'
+    };
+    function labelPeserta(ix, id) {
+        if (id === 'peran:petugas')
+            return 'Petugas UKS';
+        var u = ix.user[id];
+        if (!u)
+            return 'Akun sudah dihapus';
+        return u.nama + ' (' + (u.peran === 'guru' ? 'Guru' : u.peran === 'ortu' ? 'Orang tua' : 'Petugas UKS') + (u.peran === 'guru' && u.sekolah_id ? ', ' + namaSekolah(ix, u.sekolah_id) : '') + ')';
+    }
+    function ringkasPantau(ix, x) {
+        var ps = pesertaPercakapan(x);
+        var peran = {};
+        ps.forEach(function (id) { peran[id === 'peran:petugas' ? 'petugas' : (ix.user[id] ? ix.user[id].peran : '')] = true; });
+        var kategori = x.jenis === 'bersama' ? 'bersama' : peran.petugas && peran.ortu ? 'petugas_ortu' : peran.petugas && peran.guru ? 'petugas_guru' : peran.guru && peran.ortu ? 'guru_ortu' : 'lain';
+        var anak = x.anak_id ? ix.anak[x.anak_id] : null;
+        var konteks = anak ? 'Anak ' + anak.id + ' • ' + namaSekolah(ix, anak.sekolah_id) + ' • Kelas ' + anak.kelas : '';
+        // Peserta yang tampil: petugas lebih dulu, lalu guru, lalu orang tua.
+        var urut = { petugas: 0, guru: 1, ortu: 2 };
+        var nama = ps.slice().sort(function (a, b) {
+            var pa = a === 'peran:petugas' ? 'petugas' : (ix.user[a] ? ix.user[a].peran : ''), pb = b === 'peran:petugas' ? 'petugas' : (ix.user[b] ? ix.user[b].peran : '');
+            return (urut[pa] == null ? 3 : urut[pa]) - (urut[pb] == null ? 3 : urut[pb]);
+        }).map(function (id) { return labelPeserta(ix, id); });
+        return { id: x.id, jenis: x.jenis, kategori: kategori, kategori_label: KATEGORI_PANTAU[kategori], peserta: nama, judul: KATEGORI_PANTAU[kategori], sub: konteks, anak_id: x.anak_id, sekolah_id: anak ? anak.sekolah_id : '' };
+    }
+    /** Saring percakapan sesuai tampilan Admin: sekolah (tampilan Guru) atau anak (tampilan Orang Tua). */
+    function sesuaiTampilan(ix, x, p) {
+        var ps = pesertaPercakapan(x), sid = teks(p.sekolah_id), aid = teks(p.anak_id);
+        if (sid && !ps.some(function (id) { var u = ix.user[id]; return !!u && u.peran === 'guru' && u.sekolah_id === sid; }))
+            return false;
+        if (aid) {
+            var a = ix.anak[aid];
+            if (!a || !a.ortu_id || ps.indexOf(a.ortu_id) < 0)
+                return false;
+        }
+        return true;
+    }
+    aksi('pesan.pantau_daftar', ['petugas'], false, function (ctx, p) {
+        wajibKelolaAkun(ctx, 'Pantau percakapan');
+        var ix = indeks(ctx.s), pp = pesanPerPercakapan(ctx), f = teks(p.filter);
+        var rows = ctx.s.saring('Percakapan', function (x) { return sesuaiTampilan(ix, x, p); }).map(function (x) {
+            var ms = pp[x.id] || [], akhir = ms[ms.length - 1];
+            var r = ringkasPantau(ix, x);
+            var pengirim = akhir ? ix.user[akhir.pengirim_id] : null;
+            r.akhir = akhir ? (pengirim ? pengirim.nama + ': ' : '') + (akhir.isi || 'Materi edukasi') : 'Belum ada pesan';
+            r.waktu = akhir ? akhir.waktu : x.dibuat;
+            r.terakhir = x.terakhir || x.dibuat;
+            r.jumlah = ms.length;
+            return r;
+        }).filter(function (r) {
+            return (!f || f === 'semua' || r.kategori === f) && cocok(p.q, [r.judul, r.sub, r.anak_id, r.akhir, r.peserta.join(' ')]);
+        }).sort(function (a, b) { return urutTanggal(b, a, 'waktu'); });
+        return { rows: rows, kategori: Object.keys(KATEGORI_PANTAU).filter(function (k) { return k !== 'lain'; }).map(function (k) { return { v: k, l: KATEGORI_PANTAU[k] }; }) };
+    });
+    // Bertanda tulis hanya agar pembukaan tercatat di Log aktivitas; data percakapan tidak diubah.
+    aksi('pesan.pantau_buka', ['petugas'], true, function (ctx, p) {
+        wajibKelolaAkun(ctx, 'Pantau percakapan');
+        var ditemukan = ctx.s.cari('Percakapan', teks(p.id));
+        if (!ditemukan)
+            return galat('Percakapan tidak ditemukan.');
+        var x = ditemukan;
+        var ix = indeks(ctx.s), r = ringkasPantau(ix, x);
+        var materi = {};
+        ctx.s.semua('Materi').forEach(function (m) { materi[m.id] = m; });
+        var ruj = x.rujukan_id ? ctx.s.cari('Rujukan', x.rujukan_id) : null;
+        r.rujukan = ruj ? { id: ruj.id, layanan: ruj.layanan, status: ruj.status } : null;
+        r.waktu = x.terakhir || x.dibuat;
+        r.pesan = ctx.s.saring('Pesan', function (m) { return m.percakapan_id === x.id; }).sort(function (a, b) { return urutTanggal(a, b, 'waktu'); }).map(function (m) {
+            var u = ix.user[m.pengirim_id], mt = m.materi_id ? materi[m.materi_id] : null;
+            return {
+                id: m.id, saya: m.pengirim_id === ctx.user.id, waktu: m.waktu, isi: m.isi,
+                pengirim: u ? (u.peran === 'petugas' ? 'Petugas UKS' : u.peran === 'guru' ? 'Guru / Pembina UKS' : 'Orang tua') : 'Pengguna', nama: u ? u.nama : 'Akun sudah dihapus',
+                materi: mt ? { id: mt.id, judul: mt.judul, jenis: mt.jenis } : null
+            };
+        });
+        if (!p.diam)
+            ctx.s.catat({ id: idAcak(ctx, 'LG'), waktu: ctx.now, user_id: ctx.user.id, aksi: 'pesan.pantau', detail: x.id + ' (' + r.kategori_label + (x.anak_id ? ', anak ' + x.anak_id : '') + ')' });
+        return r;
+    });
     // ---------------------------------------------------------------------------
     // Penjalan aksi
     // ---------------------------------------------------------------------------
@@ -2732,7 +2816,7 @@ var Beranda = (function () {
         {
             nama: 'Guru / Pembina UKS', ikon: 'school', w: '#1660b8', wl: '#e3effc',
             ringkas: 'Mendukung kesiapan siswa, pelaksanaan kegiatan kesehatan di sekolah, dan koordinasi dengan Petugas UKS serta orang tua.',
-            menu: ['Dashboard', 'Siswa Sekolah', 'Jadwal Skrining', 'Status Rujukan', 'Edukasi', 'Laporan Sekolah'],
+            menu: ['Dashboard', 'Siswa Sekolah', 'Jadwal Skrining', 'Status Rujukan', 'Edukasi', 'Komunikasi', 'Laporan Sekolah'],
             langkah: ['Login dan periksa data siswa', 'Siapkan siswa sesuai jadwal', 'Bantu koordinasi dan pengingat', 'Pantau status dan dukung edukasi'],
             catatan: 'Guru hanya mengakses siswa di sekolahnya dan melihat status operasional, bukan catatan klinis rinci.'
         },
@@ -3490,15 +3574,15 @@ var Beranda = (function () {
     // =====================================================================
     var MENU = {
         petugas: [['dashboard', 'Dashboard', 'home'], ['anak', 'Data Anak', 'users'], ['skrining', 'Skrining', 'clipboard'], ['rujukan', 'Rujukan', 'arrows'], ['pertumbuhan', 'Pertumbuhan', 'chart'], ['edukasi', 'Edukasi', 'book'], ['komunikasi', 'Komunikasi', 'chat'], ['laporan', 'Laporan', 'file']],
-        guru: [['dashboard', 'Dashboard', 'home'], ['siswa', 'Siswa Sekolah', 'users'], ['jadwal', 'Jadwal Skrining', 'calendar'], ['status_rujukan', 'Status Rujukan', 'hospital'], ['edukasi', 'Edukasi', 'book'], ['laporan', 'Laporan Sekolah', 'chart']],
+        guru: [['dashboard', 'Dashboard', 'home'], ['siswa', 'Siswa Sekolah', 'users'], ['jadwal', 'Jadwal Skrining', 'calendar'], ['status_rujukan', 'Status Rujukan', 'hospital'], ['edukasi', 'Edukasi', 'book'], ['komunikasi', 'Komunikasi', 'chat'], ['laporan', 'Laporan Sekolah', 'chart']],
         ortu: [['dashboard', 'Dashboard', 'home'], ['profil', 'Profil Anak', 'user'], ['hasil_skrining', 'Hasil Skrining', 'clipboard'], ['rujukan_anak', 'Rujukan Anak', 'hospital'], ['pertumbuhan', 'Pertumbuhan', 'chart'], ['edukasi', 'Edukasi', 'book'], ['komunikasi', 'Komunikasi', 'chat']]
     };
-    var JUDUL_LAIN = { anak_detail: ['Data Anak', 'anak'], komunikasi: ['Komunikasi', 'dashboard'], pengguna: ['Kelola Akun Pengguna', 'pengguna'], sekolah: ['Daftar Sekolah', 'sekolah'], log: ['Log Aktivitas', 'log'] };
+    var JUDUL_LAIN = { anak_detail: ['Data Anak', 'anak'], komunikasi: ['Komunikasi', 'dashboard'], pengguna: ['Kelola Akun Pengguna', 'pengguna'], sekolah: ['Daftar Sekolah', 'sekolah'], percakapan: ['Pantau Percakapan', 'percakapan'], log: ['Log Aktivitas', 'log'] };
     /** Empat peran: Petugas UKS, Guru, Orang Tua, dan Admin (satu akun; tersimpan sebagai Petugas UKS dengan hak kelola akun). */
     function labelAkun(u) { return u.kelola_akun ? 'Admin' : u.peran_label; }
     /** Dashboard yang dapat dibuka Admin, sesuai tiga dashboard pada Rancangan Antarmuka dan Alur. */
     var DASHBOARD_ADMIN = [['petugas', 'Dashboard Petugas UKS', 'hospital'], ['guru', 'Dashboard Guru', 'school'], ['ortu', 'Dashboard Orang Tua', 'users']];
-    var MENU_ADMIN = [['pengguna', 'Kelola Akun Pengguna', 'key'], ['sekolah', 'Daftar Sekolah', 'school'], ['log', 'Log Aktivitas', 'clock']];
+    var MENU_ADMIN = [['pengguna', 'Kelola Akun Pengguna', 'key'], ['sekolah', 'Daftar Sekolah', 'school'], ['percakapan', 'Pantau Percakapan', 'chat'], ['log', 'Log Aktivitas', 'clock']];
     /** Peran yang tampilannya sedang dibuka: peran akun itu sendiri, atau pilihan Admin. */
     function peranTampil() { return S.user && S.user.kelola_akun && S.tampil ? S.tampil : S.user.peran; }
     /** Admin sedang melihat dashboard Guru atau Orang Tua (hanya melihat; tindakan atas nama mereka tidak tersedia). */
@@ -3746,6 +3830,7 @@ var Beranda = (function () {
         }
         m.innerHTML = '<div class="menu-akun"><div class="info"><div class="tebal">' + h(S.user.nama) + '</div><div class="kecil redup">' + h(labelAkun(S.user)) + (S.user.sekolah ? ' • ' + h(S.user.sekolah) : '') + '</div></div>' +
             (S.user.kelola_akun ? '<button ' + navAttr('pengguna') + '>' + ik('users') + ' Kelola akun pengguna</button>' : '') +
+            (S.user.kelola_akun ? '<button ' + navAttr('percakapan') + '>' + ik('chat') + ' Pantau percakapan</button>' : '') +
             (S.user.kelola_akun ? '<button ' + navAttr('log') + '>' + ik('clock') + ' Log aktivitas</button>' : '') +
             (S.user.kelola_sekolah ? '<button ' + navAttr('sekolah') + '>' + ik('school') + ' Daftar sekolah</button>' : '') +
             '<button data-aksi="ganti-sandi">' + ik('key') + ' Ganti kata sandi</button>' +
@@ -4468,6 +4553,9 @@ var Beranda = (function () {
     // Komunikasi (semua peran)
     // =====================================================================
     HAL['*:komunikasi'] = async function (k, p, no) {
+        // Admin pada tampilan Guru atau Orang Tua: lihat percakapan peran tersebut (hanya baca).
+        if (pratinjauAdmin())
+            return halPantau(k, p, no);
         var peran = S.user.peran;
         var judul = peran === 'petugas' ? 'Komunikasi orang tua dan guru' : peran === 'guru' ? 'Komunikasi dengan Petugas UKS dan orang tua' : 'Komunikasi dengan Petugas UKS';
         var filter = peran === 'petugas' ? [['semua', 'Semua'], ['ortu', 'Orang tua'], ['guru', 'Guru'], ['bersama', 'Bersama']] : [['semua', 'Semua'], ['bersama', 'Bersama']];
@@ -4597,6 +4685,106 @@ var Beranda = (function () {
         toast('Pesan terkirim.', 'sukses');
         buka('komunikasi', { id: r.id });
     };
+    // =====================================================================
+    // Pantau percakapan (Admin, hanya baca)
+    // Menu ADMIN › Pantau Percakapan menampilkan semua percakapan. Pada tampilan Guru dan Orang Tua,
+    // menu Komunikasi menampilkan percakapan yang diikuti guru sekolah terpilih atau orang tua anak terpilih.
+    // =====================================================================
+    async function halPantau(k, p, no) {
+        var tp = peranTampil(), saring = {}, pemilih = '';
+        var judul = 'Pantau percakapan', ket = 'Semua percakapan antara Petugas UKS, guru, dan orang tua.';
+        if (tp === 'guru') {
+            saring.sekolah_id = S.adminSekolah;
+            judul = 'Komunikasi guru';
+            ket = 'Percakapan yang diikuti guru ' + (sekolahTampil() || 'sekolah terpilih') + '.';
+        }
+        else if (tp === 'ortu') {
+            var list = await anakOrtu();
+            if (!aktif(no))
+                return;
+            if (!list.length)
+                return tanpaAnak(k);
+            saring.anak_id = S.anakOrtu;
+            judul = 'Komunikasi orang tua';
+            ket = 'Percakapan yang diikuti orang tua anak terpilih.';
+            pemilih = '<div class="ujung">' + pemilihAnak(list) + '</div>';
+        }
+        S.pantau = { hal: S.hal, saring: saring, filter: 'semua', q: '', id: p.id || '', terakhir: '', pc: null };
+        k.innerHTML = '<div class="kepala"><div><h2>' + h(judul) + '</h2><p>' + h(ket) + '</p></div>' + pemilih + '</div>' +
+            '<div class="panel kom' + (p.id ? ' buka-chat' : '') + '" id="kom"><div class="kom-daftar"><div class="atasan"><div class="cari">' + ik('search') + '<input class="masukan" placeholder="Cari nama, kode anak, atau isi pesan" data-ketik="pantau-cari"></div>' +
+            '<select class="pilihan" data-ubah="pantau-filter" id="pantau-filter" aria-label="Jenis percakapan"><option value="semua">Semua percakapan</option></select></div>' +
+            '<div class="gulir" id="kom-list">' + memuatHtml() + '</div></div><div class="kom-ruang" id="kom-ruang"><div class="kosong" style="margin:auto">Pilih percakapan untuk menampilkan pesan.</div></div></div>' +
+            '<p class="catatan-kaki">Admin hanya membaca. Membuka percakapan tidak menandai pesan sudah dibaca, dan setiap pembukaan tercatat di Log aktivitas.</p>';
+        var rows = await muatDaftarPantau(true);
+        if (!aktif(no))
+            return;
+        if (!S.pantau.id && rows.length && window.innerWidth > 900)
+            S.pantau.id = rows[0].id;
+        if (S.pantau.id)
+            await bukaPantau(S.pantau.id);
+        mulaiPolling(function () {
+            muatDaftarPantau().then(function (l) {
+                var x = l.filter(function (r) { return r.id === S.pantau.id; })[0];
+                if (x && x.terakhir !== S.pantau.terakhir)
+                    bukaPantau(S.pantau.id, true);
+            }).catch(function () { });
+        }, 15000);
+    }
+    async function muatDaftarPantau(isiPilihan) {
+        var pt = S.pantau;
+        var d = await api('pesan.pantau_daftar', Object.assign({ filter: pt.filter, q: pt.q }, pt.saring));
+        if (S.pantau !== pt || S.hal !== pt.hal)
+            return d.rows;
+        if (isiPilihan) {
+            var sf = document.getElementById('pantau-filter');
+            if (sf)
+                sf.innerHTML = '<option value="semua">Semua percakapan</option>' + d.kategori.map(function (x) { return '<option value="' + h(x.v) + '">' + h(x.l) + '</option>'; }).join('');
+        }
+        var ikon = { petugas_ortu: ['users', 'w-hijau'], petugas_guru: ['school', 'w-biru'], guru_ortu: ['school', 'w-biru'], bersama: ['users', 'w-ungu'], lain: ['chat', 'w-hijau'] };
+        isi('kom-list', d.rows.length ? d.rows.map(function (r) {
+            var i = ikon[r.kategori] || ikon.lain;
+            return '<div class="kom-item' + (r.id === pt.id ? ' aktif' : '') + '" data-aksi="pantau-buka" data-id="' + h(r.id) + '"><span class="avatar ' + i[1] + '">' + ik(i[0]) + '</span><div class="t">' +
+                '<div class="baris antara" style="gap:6px;flex-wrap:nowrap"><span class="tebal" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + h(r.kategori_label) + '</span><span class="kecil redup" style="flex:none">' + waktuRingkas(r.waktu) + '</span></div>' +
+                '<div class="kecil redup" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="' + h(r.peserta.join(', ')) + '">' + h(r.peserta.join(', ')) + '</div>' +
+                (r.sub ? '<div class="kecil redup">' + h(r.sub) + '</div>' : '') +
+                '<div class="baris antara" style="gap:6px;flex-wrap:nowrap"><span class="ringkas">' + h(r.akhir) + '</span><span class="kecil redup" style="flex:none">' + r.jumlah + ' pesan</span></div></div></div>';
+        }).join('') : kosongHtml('Belum ada percakapan.'));
+        return d.rows;
+    }
+    async function bukaPantau(id, diam) {
+        var pt = S.pantau;
+        var d = await api('pesan.pantau_buka', { id: id, diam: !!diam });
+        if (S.pantau !== pt || S.hal !== pt.hal)
+            return;
+        var sebelumnya = pt.pc && pt.pc.id === id ? pt.pc.pesan.length : -1;
+        pt.id = id;
+        pt.pc = d;
+        pt.terakhir = d.waktu;
+        el('kom').classList.add('buka-chat');
+        document.querySelectorAll('.kom-item').forEach(function (x) { x.classList.toggle('aktif', x.dataset.id === id); });
+        var tglSebelum = '';
+        var pesanHtml = d.pesan.map(function (m) {
+            var t = m.waktu.slice(0, 10), sep = '';
+            if (t !== tglSebelum) {
+                sep = '<div class="pemisah-tgl">' + tglID(t, true) + '</div>';
+                tglSebelum = t;
+            }
+            return sep + '<div class="gelembung' + (m.pengirim === 'Petugas UKS' ? ' saya' : '') + '"><div class="pengirim">' + h(m.nama === m.pengirim ? m.nama : m.nama + ' • ' + m.pengirim) + '<span>' + jam(m.waktu) + '</span></div>' + (m.isi ? h(m.isi) : '') +
+                (m.materi ? '<div class="lampiran-materi">' + ik('book', '', 'color:var(--teal)') + '<div style="flex:1"><div class="tebal kecil">' + h(m.materi.judul) + '</div><div class="kecil redup">Materi edukasi • ' + h(m.materi.jenis) + '</div></div><button class="tombol garis kecil" data-aksi="materi-buka" data-id="' + h(m.materi.id) + '">Buka</button></div>' : '') + '</div>';
+        }).join('');
+        el('kom-ruang').innerHTML = '<div class="atasan"><button class="tombol polos kembali-chat" data-aksi="kom-kembali" aria-label="Kembali">' + ik('back') + '</button><span class="avatar w-ungu">' + ik(d.jenis === 'bersama' ? 'users' : 'chat') + '</span>' +
+            '<div style="flex:1;min-width:0"><div class="tebal">' + h(d.kategori_label) + '</div><div class="kecil redup">' + h(d.peserta.join(', ')) + '</div></div></div>' +
+            (d.rujukan ? '<div class="konteks">' + ik('clipboard', '', 'color:var(--teal)') + ' Rujukan ' + h(d.rujukan.id) + ' • ' + h(d.rujukan.layanan) + (d.sub ? ' • ' + h(d.sub) : '') + '</div>' : d.sub ? '<div class="konteks">' + ik('user', '', 'color:var(--teal)') + ' ' + h(d.sub) + '</div>' : '') +
+            '<div class="pesan-daftar" id="pesan-daftar">' + (pesanHtml || '<div class="kosong" style="margin:auto">Belum ada pesan.</div>') + '</div>' +
+            '<div class="penulis"><div class="catatan-info" style="margin:0">' + ik('eye') + '<span>Admin hanya membaca percakapan ini. Pesan tidak ditandai sudah dibaca. Untuk mengirim pesan sebagai Petugas UKS, gunakan menu Komunikasi pada Dashboard Petugas UKS.</span></div></div>';
+        var pd = el('pesan-daftar');
+        if (!diam || d.pesan.length !== sebelumnya)
+            pd.scrollTop = pd.scrollHeight;
+    }
+    AKSI['pantau-buka'] = function (t) { bukaPantau(t.dataset.id || ''); };
+    UBAH['pantau-filter'] = function (t) { S.pantau.filter = t.value; muatDaftarPantau(); };
+    KETIK['pantau-cari'] = tunda(function (t) { S.pantau.q = t.value; muatDaftarPantau(); }, 300);
+    HAL['petugas:percakapan'] = halPantau;
     // =====================================================================
     // Laporan (Petugas UKS dan Guru)
     // =====================================================================
@@ -4823,7 +5011,7 @@ var Beranda = (function () {
             '<div class="grid g2"><div class="panel"><div class="panel-kepala"><h3>' + ik('calendar') + ' Agenda UKS</h3></div><div class="panel-isi">' +
             (d.agenda.length ? '<div class="daftar-agenda">' + d.agenda.map(function (g) { return '<div class="item"><span class="titik"></span><div><span class="tebal">' + tglID(g.tanggal) + '</span> • ' + h(g.judul) + (g.kelas ? ' (kelas ' + h(g.kelas) + ')' : '') + '<div class="kecil redup">' + h(g.jenis_label) + '</div></div></div>'; }).join('') + '</div>' : kosongHtml('Belum ada agenda.')) + '</div></div>' +
             '<div class="panel"><div class="panel-kepala"><h3>' + ik('hospital') + ' Koordinasi dengan Petugas UKS</h3>' + (S.belum_dibaca && !pratinjauAdmin() ? '<span class="ujung lencana l-merah">● ' + S.belum_dibaca + ' pesan baru</span>' : '') + '</div><div class="panel-isi"><p style="margin-top:0">Konfirmasi jadwal dan dukung tindak lanjut siswa.</p>' +
-            (pratinjauAdmin() ? '<p class="kecil redup" style="margin:0">Pesan dikirim dari akun guru.</p>' : '<div class="baris"><button class="tombol" data-aksi="hubungi" data-tujuan="petugas">' + ik('send') + ' Kirim pesan</button><button class="tombol garis" ' + navAttr('komunikasi') + '>' + ik('chat') + ' Buka percakapan</button></div>') + '</div></div></div>' +
+            (pratinjauAdmin() ? '<div class="baris"><span class="kecil redup">Pesan dikirim dari akun guru.</span><button class="tombol garis" ' + navAttr('komunikasi') + '>' + ik('eye') + ' Lihat percakapan guru</button></div>' : '<div class="baris"><button class="tombol" data-aksi="hubungi" data-tujuan="petugas">' + ik('send') + ' Kirim pesan</button><button class="tombol garis" ' + navAttr('komunikasi') + '>' + ik('chat') + ' Buka percakapan</button></div>') + '</div></div></div>' +
             '<div class="catatan-info" style="margin-top:16px">' + ik('info') + '<span>Akses terbatas pada siswa sekolah sendiri sesuai kewenangan. Guru melihat status operasional, bukan catatan klinis rinci, diagnosis, atau data pribadi keluarga, dan tidak dapat mengubah hasil asesmen klinis.' + (S.mode === 'simulasi' ? ' Semua data pada tampilan ini bersifat fiktif.' : '') + '</span></div>';
     };
     AKSI['guru-status'] = async function (t) {
