@@ -54,7 +54,6 @@ h1,h2,h3,h4{margin:0;line-height:1.25}
 .atas{display:flex;align-items:center;gap:12px;padding:12px 24px;background:var(--mint);border-bottom:1px solid var(--garis);position:sticky;top:0;z-index:20}
 .atas h1{font-size:20px;font-weight:700;color:var(--navy)}
 .lencana-mode{border:1.5px solid var(--biru-t);color:var(--biru-t);background:#fff;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700;letter-spacing:.4px}
-.lencana-mode.uji{border-color:var(--oranye-t);color:var(--oranye-t)}
 .akun{position:relative;margin-left:auto;display:flex;align-items:center;gap:12px}
 .akun .pemisah{width:1px;height:22px;background:#9cc9be}
 .akun>button{display:flex;align-items:center;gap:8px;border:0;background:transparent;cursor:pointer;font-weight:600;padding:6px}
@@ -686,7 +685,7 @@ var Beranda = (function () {
         ['Saya lupa kata sandi. Apa yang harus dilakukan?', 'Pilih Lupa kata sandi? pada halaman masuk, lalu hubungi Petugas UKS atau administrator. Admin menyetel ulang kata sandi, dan Anda menerima kata sandi sementara yang dapat diganti setelah masuk.'],
         ['Kapan orang tua dapat melihat hasil skrining?', 'Setelah temuan dan hasil ukur diverifikasi Petugas UKS. Pada menu Pertumbuhan, hasil berstatus Menunggu verifikasi belum dikonfirmasi Petugas UKS.'],
         ['Apakah guru dapat mengubah hasil pemeriksaan?', 'Tidak. Guru melihat status operasional siswa di sekolahnya, membantu kesiapan skrining, dan mengingatkan orang tua. Konfirmasi hasil pelayanan tetap dilakukan Petugas UKS.'],
-        ['Apa arti lencana DATA SIMULASI dan DATA SEBENARNYA?', 'DATA SIMULASI menandakan aplikasi berjalan dengan data simulasi. Bila basis data dikosongkan lalu diisi data sebenarnya, lencana tersebut berganti menjadi DATA SEBENARNYA.'],
+        ['Apa arti lencana DATA SIMULASI?', 'Lencana DATA SIMULASI pada kepala halaman menandakan semua data yang tampil adalah data fiktif, seperti pada peragaan luring. Aplikasi yang berisi data sebenarnya tidak menampilkan lencana.'],
         ['Apa beda aplikasi daring dan peragaan luring?', 'Pada aplikasi daring, data tersimpan di server (Supabase). Peragaan luring berjalan tanpa server; datanya fiktif dan hanya tersimpan di peramban perangkat. Gunakan kode anak dan nama samaran.']
     ];
     // =====================================================================
@@ -1442,7 +1441,7 @@ var Beranda = (function () {
             el('app').innerHTML = '<div class="tata" id="tata"><div class="tirai" data-aksi="tutup-menu"></div>' +
                 '<aside class="samping"><div class="logo">' + logo(46) + '<b>SIRUKA<br>PENTING</b></div><nav class="nav" id="nav"></nav>' + daun() + '</aside>' +
                 '<div class="utama"><header class="atas"><button class="burger" data-aksi="buka-menu" aria-label="Menu">' + ik('menu') + '</button><h1 id="judul-hal"></h1>' +
-                '<span class="lencana-mode ' + (S.mode === 'ujicoba' ? 'uji' : '') + '">' + (S.mode === 'ujicoba' ? 'DATA SEBENARNYA' : 'DATA SIMULASI') + '</span>' +
+                (S.mode === 'simulasi' ? '<span class="lencana-mode">DATA SIMULASI</span>' : '') +
                 '<div class="akun"><span class="pemisah"></span><button data-aksi="menu-akun" aria-haspopup="true">' + ik('user', '', 'width:22px;height:22px') + '<span class="nama-akun">' + h(labelAkun(S.user)) + '</span>' + ik('down') + '</button><div id="menu-akun"></div></div></header>' +
                 '<div id="pratinjau"></div><main class="konten" id="konten"></main></div></div>';
         }
@@ -2680,7 +2679,7 @@ var Beranda = (function () {
         var sek = d.sekolah === 'semua' ? 'Semua sekolah' : ((d.sekolah_opsi.filter(function (s) { return s.id === d.sekolah; })[0] || {}).nama || S.user.sekolah);
         var html = '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>' + h(namaBerkasLaporan('pdf')) + '</title><style>body{font-family:Arial,sans-serif;color:#10233b;margin:28px}h1{font-size:20px;margin:0}h2{font-size:14px;font-weight:normal;margin:4px 0 16px;color:#555}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #bbb;padding:6px 8px;font-size:12px}th{background:#e9f6f2;text-align:left}td.n{text-align:right}tr.t td{font-weight:bold;background:#f1f8f6}.k{display:flex;gap:10px;margin:10px 0}.k div{border:1px solid #cde;border-radius:6px;padding:8px 12px;flex:1}.k b{display:block;font-size:20px}small{color:#555}</style></head><body>' +
             '<h1>SIRUKA PENTING — Laporan ' + h({ ringkasan: 'Ringkasan Layanan', gigi: 'Skrining Gigi', pertumbuhan: 'Pemantauan Pertumbuhan' }[d.jenis]) + '</h1>' +
-            '<h2>Periode: ' + (d.periode === 'semua' ? 'Semua periode' : bulanID(d.periode)) + ' • Sekolah: ' + h(sek) + ' • Dicetak: ' + tglID(d.dibuat, true) + ' • ' + (S.mode === 'simulasi' ? 'DATA SIMULASI' : 'DATA SEBENARNYA') + '</h2>' +
+            '<h2>Periode: ' + (d.periode === 'semua' ? 'Semua periode' : bulanID(d.periode)) + ' • Sekolah: ' + h(sek) + ' • Dicetak: ' + tglID(d.dibuat, true) + (S.mode === 'simulasi' ? ' • DATA SIMULASI' : '') + '</h2>' +
             '<div class="k">' + d.kartu.map(function (c) { return '<div>' + h(c.label) + '<b>' + h(c.nilai) + '</b></div>'; }).join('') + '</div>' +
             '<table><tr>' + d.kolom.map(function (c) { return '<th>' + h(c) + '</th>'; }).join('') + '</tr>' +
             d.baris.map(function (b) { return '<tr>' + b.map(function (c, i) { return '<td' + (i ? ' class="n"' : '') + '>' + h(c) + '</td>'; }).join('') + '</tr>'; }).join('') +
