@@ -536,9 +536,9 @@ body{padding:24px 16px}
   </div>
 
   <div class="panel">
-    <div class="panel-kepala"><h3>3. Kosongkan untuk uji coba</h3></div>
+    <div class="panel-kepala"><h3>3. Kosongkan data</h3></div>
     <div class="panel-isi"><form data-aksi="admin.kosongkan" data-konfirmasi="SEMUA data kecuali materi edukasi dan daftar sekolah akan dihapus. Lanjutkan?">
-      <div class="catatan-info"><span>Menghapus semua data kecuali materi edukasi dan daftar sekolah, mengatur mode uji coba, dan membuat akun pertama sebagai <b>Admin</b>, yaitu satu-satunya akun yang dapat mengelola akun pengguna. Akun lain dibuat oleh Admin melalui menu akun › Kelola akun pengguna di aplikasi.</span></div>
+      <div class="catatan-info"><span>Menghapus semua data kecuali materi edukasi dan daftar sekolah, mengatur mode data sebenarnya, dan membuat akun pertama sebagai <b>Admin</b>, yaitu satu-satunya akun yang dapat mengelola akun pengguna. Akun lain dibuat oleh Admin melalui menu akun › Kelola akun pengguna di aplikasi.</span></div>
       <div class="form-grid">
         <div class="bidang"><label>Nama Petugas UKS</label><input name="nama" class="masukan" required></div>
         <div class="bidang"><label>Nama pengguna</label><input name="username" class="masukan" required autocomplete="off"></div>
@@ -607,7 +607,7 @@ body{padding:24px 16px}
           var d = j.data, t;
           if (f.dataset.aksi === 'admin.status') t = 'Mode: ' + d.mode + '\nVersi data: ' + d.versi + '\nWaktu server (WIB): ' + d.waktu_server + '\n\nJumlah baris:\n' + Object.keys(d.jumlah).map(function (k) { return '  ' + k + ': ' + d.jumlah[k]; }).join('\n');
           else if (f.dataset.aksi === 'admin.isi_simulasi') t = 'Selesai. Mode peragaan; ' + d.anak + ' data anak fiktif.';
-          else if (f.dataset.aksi === 'admin.kosongkan') t = 'Selesai. Mode uji coba. Akun Admin: ' + d.username + '. Sekolah: ' + d.sekolah + ', materi: ' + d.materi + '.';
+          else if (f.dataset.aksi === 'admin.kosongkan') t = 'Selesai. Mode data sebenarnya. Akun Admin: ' + d.username + '. Sekolah: ' + d.sekolah + ', materi: ' + d.materi + '.';
           else if (f.dataset.aksi === 'admin.buat_petugas') t = 'Akun Petugas UKS dibuat: ' + d.username + ' (tanpa hak Admin).';
           else if (f.dataset.aksi === 'admin.hak_kelola') t = d.kelola_akun ? d.username + ' sekarang satu-satunya Admin.' + (d.dicabut && d.dicabut.length ? ' Hak Admin dicabut dari: ' + d.dicabut.join(', ') + '.' : '') : 'Hak Admin dicabut dari ' + d.username + '. Tetapkan Admin baru agar akun pengguna tetap dapat dikelola.';
           else t = 'Kata sandi sementara untuk ' + d.username + ': ' + d.sandi + '\nSampaikan langsung kepada pemilik akun; tidak ditampilkan lagi.';

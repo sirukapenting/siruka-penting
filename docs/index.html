@@ -686,8 +686,8 @@ var Beranda = (function () {
         ['Saya lupa kata sandi. Apa yang harus dilakukan?', 'Pilih Lupa kata sandi? pada halaman masuk, lalu hubungi Petugas UKS atau administrator. Admin menyetel ulang kata sandi, dan Anda menerima kata sandi sementara yang dapat diganti setelah masuk.'],
         ['Kapan orang tua dapat melihat hasil skrining?', 'Setelah temuan dan hasil ukur diverifikasi Petugas UKS. Pada menu Pertumbuhan, hasil berstatus Menunggu verifikasi belum dikonfirmasi Petugas UKS.'],
         ['Apakah guru dapat mengubah hasil pemeriksaan?', 'Tidak. Guru melihat status operasional siswa di sekolahnya, membantu kesiapan skrining, dan mengingatkan orang tua. Konfirmasi hasil pelayanan tetap dilakukan Petugas UKS.'],
-        ['Apa arti lencana DATA SIMULASI dan UJI COBA?', 'DATA SIMULASI menandakan aplikasi berjalan dengan data simulasi. Pada uji coba dengan data sebenarnya, lencana tersebut berganti menjadi UJI COBA.'],
-        ['Apa beda aplikasi daring dan peragaan luring?', 'Pada aplikasi daring, data tersimpan di server (Supabase). Peragaan luring berjalan tanpa server; datanya fiktif dan hanya tersimpan di peramban perangkat. Untuk uji coba, gunakan kode anak dan nama samaran.']
+        ['Apa arti lencana DATA SIMULASI dan DATA SEBENARNYA?', 'DATA SIMULASI menandakan aplikasi berjalan dengan data simulasi. Bila basis data dikosongkan lalu diisi data sebenarnya, lencana tersebut berganti menjadi DATA SEBENARNYA.'],
+        ['Apa beda aplikasi daring dan peragaan luring?', 'Pada aplikasi daring, data tersimpan di server (Supabase). Peragaan luring berjalan tanpa server; datanya fiktif dan hanya tersimpan di peramban perangkat. Gunakan kode anak dan nama samaran.']
     ];
     // =====================================================================
     // Susunan halaman
@@ -920,7 +920,7 @@ var Beranda = (function () {
             '<div><h4>Aplikasi</h4><a href="#masuk">Masuk</a>' +
             (a.peragaan ? '<a href="' + URL_DARING + '">Aplikasi daring</a>' : '<a href="peragaan.html">Peragaan luring</a><a href="admin.html">Administrasi (pengelola)</a>') + '</div>' +
             '<div><h4>Pelajari</h4>' + tautanNav() + '</div>' +
-            '</div><div class="b-wadah b-kaki-bawah">Prototipe untuk peragaan dan uji coba. Data dalam mode peragaan adalah data fiktif.</div></footer>';
+            '</div><div class="b-wadah b-kaki-bawah">Prototipe untuk peragaan. Data dalam mode peragaan adalah data fiktif.</div></footer>';
     }
     // =====================================================================
     // Peragaan kecil
@@ -1442,7 +1442,7 @@ var Beranda = (function () {
             el('app').innerHTML = '<div class="tata" id="tata"><div class="tirai" data-aksi="tutup-menu"></div>' +
                 '<aside class="samping"><div class="logo">' + logo(46) + '<b>SIRUKA<br>PENTING</b></div><nav class="nav" id="nav"></nav>' + daun() + '</aside>' +
                 '<div class="utama"><header class="atas"><button class="burger" data-aksi="buka-menu" aria-label="Menu">' + ik('menu') + '</button><h1 id="judul-hal"></h1>' +
-                '<span class="lencana-mode ' + (S.mode === 'ujicoba' ? 'uji' : '') + '">' + (S.mode === 'ujicoba' ? 'UJI COBA' : 'DATA SIMULASI') + '</span>' +
+                '<span class="lencana-mode ' + (S.mode === 'ujicoba' ? 'uji' : '') + '">' + (S.mode === 'ujicoba' ? 'DATA SEBENARNYA' : 'DATA SIMULASI') + '</span>' +
                 '<div class="akun"><span class="pemisah"></span><button data-aksi="menu-akun" aria-haspopup="true">' + ik('user', '', 'width:22px;height:22px') + '<span class="nama-akun">' + h(labelAkun(S.user)) + '</span>' + ik('down') + '</button><div id="menu-akun"></div></div></header>' +
                 '<div id="pratinjau"></div><main class="konten" id="konten"></main></div></div>';
         }
@@ -1615,7 +1615,7 @@ var Beranda = (function () {
         api('awal').then(function (a) {
             S.mode = a.mode;
             if (!a.siap) {
-                isi('akun-demo', '<div class="catatan-info kuning" style="margin-top:14px">' + ik('alert') + '<span>Basis data masih kosong. Pengelola perlu membuka halaman <a href="admin.html">Administrasi</a>, lalu memilih Isi data simulasi atau Kosongkan untuk uji coba.</span></div>');
+                isi('akun-demo', '<div class="catatan-info kuning" style="margin-top:14px">' + ik('alert') + '<span>Basis data masih kosong. Pengelola perlu membuka halaman <a href="admin.html">Administrasi</a>, lalu memilih Isi data simulasi atau Kosongkan data.</span></div>');
                 return;
             }
             if (a.akun_demo) {
@@ -2576,7 +2576,7 @@ var Beranda = (function () {
         var sek = d.sekolah === 'semua' ? 'Semua sekolah' : ((d.sekolah_opsi.filter(function (s) { return s.id === d.sekolah; })[0] || {}).nama || S.user.sekolah);
         var html = '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>' + h(namaBerkasLaporan('pdf')) + '</title><style>body{font-family:Arial,sans-serif;color:#10233b;margin:28px}h1{font-size:20px;margin:0}h2{font-size:14px;font-weight:normal;margin:4px 0 16px;color:#555}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #bbb;padding:6px 8px;font-size:12px}th{background:#e9f6f2;text-align:left}td.n{text-align:right}tr.t td{font-weight:bold;background:#f1f8f6}.k{display:flex;gap:10px;margin:10px 0}.k div{border:1px solid #cde;border-radius:6px;padding:8px 12px;flex:1}.k b{display:block;font-size:20px}small{color:#555}</style></head><body>' +
             '<h1>SIRUKA PENTING — Laporan ' + h({ ringkasan: 'Ringkasan Layanan', gigi: 'Skrining Gigi', pertumbuhan: 'Pemantauan Pertumbuhan' }[d.jenis]) + '</h1>' +
-            '<h2>Periode: ' + (d.periode === 'semua' ? 'Semua periode' : bulanID(d.periode)) + ' • Sekolah: ' + h(sek) + ' • Dicetak: ' + tglID(d.dibuat, true) + ' • ' + (S.mode === 'simulasi' ? 'DATA SIMULASI' : 'UJI COBA') + '</h2>' +
+            '<h2>Periode: ' + (d.periode === 'semua' ? 'Semua periode' : bulanID(d.periode)) + ' • Sekolah: ' + h(sek) + ' • Dicetak: ' + tglID(d.dibuat, true) + ' • ' + (S.mode === 'simulasi' ? 'DATA SIMULASI' : 'DATA SEBENARNYA') + '</h2>' +
             '<div class="k">' + d.kartu.map(function (c) { return '<div>' + h(c.label) + '<b>' + h(c.nilai) + '</b></div>'; }).join('') + '</div>' +
             '<table><tr>' + d.kolom.map(function (c) { return '<th>' + h(c) + '</th>'; }).join('') + '</tr>' +
             d.baris.map(function (b) { return '<tr>' + b.map(function (c, i) { return '<td' + (i ? ' class="n"' : '') + '>' + h(c) + '</td>'; }).join('') + '</tr>'; }).join('') +
